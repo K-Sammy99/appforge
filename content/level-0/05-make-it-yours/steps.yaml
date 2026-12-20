@@ -1,0 +1,233 @@
+steps:
+  - id: change-text
+    title: Change the words
+    task: |
+      Make sure your app is running (**▶ Run my app**, then press **w**).
+
+      In **`my-first-app/App.tsx`**, replace the sentence between `<Text>` and `</Text>` with your own message, for example:
+
+      ```tsx
+      <Text>Hello from Ama's first app!</Text>
+      ```
+
+      Save, and watch your app change.
+    focus:
+      path: my-first-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileNotContains
+          path: my-first-app/App.tsx
+          text: Open up App.tsx
+          message: "App.tsx still has the original sentence. Replace the words between <Text> and </Text> with your own, then save."
+        - type: fileMatches
+          path: my-first-app/App.tsx
+          pattern: "<Text[^>]*>[^<]{3,}</Text>"
+          message: "I can't find a <Text>…</Text> with your words in it. Check that <Text> and </Text> are both still there, with your message between them."
+    hints:
+      - Only change the words. Leave <Text> at the start and </Text> at the end exactly as they are.
+      - "Double-click a word in the sentence to select it, or drag across the whole sentence, then type your own message."
+      - Save with Ctrl+S / Cmd+S. If the app doesn't change, make sure it's still running in the terminal.
+    solution: |
+      ```tsx
+      <Text>Hello from my first app!</Text>
+      ```
+    success: That's your app saying what you told it to. The save → see loop is how all apps are built.
+    links:
+      - title: "Creating your first universal Expo app (video)"
+        url: https://www.youtube.com/watch?v=m1-bc53EGh8
+        kind: video
+        source: Expo (official)
+        checked: "2026-12-20"
+
+  - id: background
+    title: Change the background colour
+    task: |
+      In the `styles` at the bottom of `App.tsx`, change `backgroundColor: '#fff'` to another colour. Try a name like `'skyblue'` or a code like `'#ffd166'`:
+
+      ```tsx
+      backgroundColor: 'skyblue',
+      ```
+
+      Save and look at your app.
+    focus:
+      path: my-first-app/App.tsx
+    check:
+      type: fileMatches
+      path: my-first-app/App.tsx
+      pattern: "backgroundColor:\\s*(['\"])(?!#fff\\1|#ffffff\\1|white\\1)[^'\"]+\\1"
+      flags: i
+      message: "backgroundColor is still white. Change '#fff' to another colour, keep the quote marks, and save."
+    hints:
+      - "Scroll to the bottom of App.tsx to find const styles = StyleSheet.create."
+      - "Keep the quote marks around the colour: 'skyblue' works, skyblue without quotes doesn't."
+      - "Colour names that work include 'tomato', 'skyblue', 'gold' and 'lavender'. Codes like '#ffd166' work too."
+    solution: |
+      ```tsx
+      backgroundColor: 'skyblue',
+      ```
+    success: Colours are styles. Every part of an app's look is controlled like this.
+    links: []
+
+  - id: second-text
+    title: Add a second line of text
+    task: |
+      Add another `<Text>` under your first one, inside the `<View>`:
+
+      ```tsx
+      <Text>Hello from Ama's first app!</Text>
+      <Text>I built this myself.</Text>
+      ```
+
+      Save and look at your app: both lines appear, one under the other.
+    focus:
+      path: my-first-app/App.tsx
+    check:
+      type: fileMatches
+      path: my-first-app/App.tsx
+      pattern: "<Text[^>]*>[\\s\\S]*?</Text>[\\s\\S]*?<Text[^>]*>[\\s\\S]*?</Text>"
+      message: "I can find only one <Text>…</Text>. Add a second one on a new line under the first, with its own </Text>, then save."
+    hints:
+      - Put your cursor at the end of the line with your first </Text>, press Enter to make a new line, and type the new one there.
+      - "The new line needs its own opening <Text> and closing </Text>."
+      - It must be above </View>, so it's inside the box.
+    solution: |
+      ```tsx
+      <View style={styles.container}>
+        <Text>Hello from my first app!</Text>
+        <Text>I built this myself.</Text>
+        <StatusBar style="auto" />
+      </View>
+      ```
+    success: You added to the screen. Apps are built by adding components one at a time.
+    links: []
+
+  - id: title-style
+    title: Make the first line big and bold
+    task: |
+      Add a new style called `title` to the style sheet, after `container`'s closing `},`:
+
+      ```tsx
+      title: {
+        fontSize: 28,
+        fontWeight: 'bold',
+      },
+      ```
+
+      Then use it on your first line of text:
+
+      ```tsx
+      <Text style={styles.title}>Hello from Ama's first app!</Text>
+      ```
+
+      Save and look.
+    focus:
+      path: my-first-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: my-first-app/App.tsx
+          pattern: "title:\\s*\\{[^}]*fontSize:\\s*\\d+"
+          message: "I can't find a title style with a fontSize in the style sheet. Add the title: { ... } block inside StyleSheet.create, after container's },"
+        - type: fileContains
+          path: my-first-app/App.tsx
+          text: "style={styles.title}"
+          caseSensitive: true
+          message: "Your title style exists, but no <Text> uses it yet. Add style={styles.title} inside your first <Text ...> tag."
+    hints:
+      - "Styles live inside StyleSheet.create({ ... }). container: { ... }, is one style. Add title: { ... }, after it, before the final });"
+      - "Each style ends with }, and the properties inside end with a comma."
+      - "Then change your first <Text> to <Text style={styles.title}>. If the app shows an error, compare your code with the solution carefully."
+    solution: |
+      ```tsx
+      const styles = StyleSheet.create({
+        container: {
+          flex: 1,
+          backgroundColor: 'skyblue',
+          alignItems: 'center',
+          justifyContent: 'center',
+        },
+        title: {
+          fontSize: 28,
+          fontWeight: 'bold',
+        },
+      });
+      ```
+
+      and `<Text style={styles.title}>Hello from my first app!</Text>`
+    success: You made your own style and used it. Designers and developers build whole apps from styles like this.
+    links: []
+
+  - id: break-fix
+    title: Break it, then fix it
+    task: |
+      Let's see an error on purpose, so it's not scary later.
+
+      1. In your **second** `<Text>` line, delete the closing `</Text>` and save.
+      2. Look at your app and the terminal: you'll see an error. Find the **line number** it mentions.
+      3. Put `</Text>` back (or press **Ctrl+Z** / **Cmd+Z** to undo) and save. The app recovers.
+      4. Finally, add this comment as the **first line** of `App.tsx` and save:
+
+      ```tsx
+      // I fixed my first error
+      ```
+
+      Lines that start with `//` are **comments**: notes for humans that the app ignores.
+    focus:
+      path: my-first-app/App.tsx
+      line: 1
+    check:
+      type: all
+      checks:
+        - type: fileContains
+          path: my-first-app/App.tsx
+          text: "// I fixed my first error"
+          message: "Add the comment // I fixed my first error as the first line of App.tsx, then save."
+        - type: fileMatches
+          path: my-first-app/App.tsx
+          pattern: "<Text[^>]*>[\\s\\S]*?</Text>[\\s\\S]*?<Text[^>]*>[\\s\\S]*?</Text>"
+          message: "One of your <Text> lines is still missing its </Text>. Put it back (or undo with Ctrl+Z / Cmd+Z) and save."
+    hints:
+      - "Errors usually name a file and a line number, like App.tsx (9:7): line 9, character 7."
+      - Ctrl+Z (Cmd+Z on a Mac) undoes your last change. Press it until </Text> is back, then save.
+      - "The comment starts with two forward slashes: // I fixed my first error. Put it on line 1, above everything else."
+    solution: |
+      Put `</Text>` back at the end of your second text line, then add `// I fixed my first error` as line 1 and save.
+    success: You broke your app and fixed it. That's real developer work, and you've now finished Level 0!
+    links:
+      - title: "Creating your first universal Expo app (video)"
+        url: https://www.youtube.com/watch?v=m1-bc53EGh8
+        kind: video
+        source: Expo (official)
+        checked: "2026-12-20"
+
+quiz:
+  - question: What happens when you save App.tsx while your app is running?
+    options:
+      - Nothing, until you restart the computer
+      - The app updates by itself in a second or two
+      - The file is uploaded to the app store
+    answer: 1
+    explanation: This is Fast Refresh. Save, and the running app shows your change almost instantly.
+  - question: What does `</Text>` (with the slash) do?
+    options:
+      - It closes the Text component that <Text> opened
+      - It deletes the text
+      - It makes text bold
+    answer: 0
+    explanation: Most components come in pairs. The opening tag starts it, the closing tag with a slash ends it, and what's between goes inside.
+  - question: Your app shows an error screen. What should you do first?
+    options:
+      - Delete the project and start again
+      - Read the message and go to the line number it mentions
+      - Ignore it
+    answer: 1
+    explanation: Error messages are clues. They usually name the file and line where the problem is.
+
+links:
+  - title: "Create your first app (Expo tutorial)"
+    url: https://docs.expo.dev/tutorial/create-your-first-app/
+    kind: docs
+    source: Expo documentation
+    checked: "2026-12-20"

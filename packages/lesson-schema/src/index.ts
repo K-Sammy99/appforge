@@ -20,6 +20,14 @@ const RelativePath = z
 
 const base = { message: z.string().optional() };
 
+/**
+ * Programs a check may ask about. The extension only ever runs "<tool> --version"
+ * for one of these: lessons can't make it run anything else.
+ */
+export const TOOLS = ["node", "npm", "git"] as const;
+export const ToolSchema = z.enum(TOOLS);
+export type Tool = (typeof TOOLS)[number];
+
 export type Check =
   | { type: "fileExists"; path: string; message?: string }
   | { type: "folderExists"; path: string; message?: string }
@@ -27,6 +35,8 @@ export type Check =
   | { type: "fileNotContains"; path: string; text: string; caseSensitive?: boolean; message?: string }
   | { type: "fileMatches"; path: string; pattern: string; flags?: string; message?: string }
   | { type: "minLength"; path: string; chars: number; message?: string }
+  | { type: "fileMissing"; path: string; message?: string }
+  | { type: "toolVersion"; tool: Tool; min?: string; message?: string }
   | { type: "all"; checks: Check[]; message?: string };
 
 export const CheckSchema: z.ZodType<Check> = z.lazy(() =>
@@ -55,6 +65,13 @@ export const CheckSchema: z.ZodType<Check> = z.lazy(() =>
       ...base,
     }),
     z.object({ type: z.literal("minLength"), path: RelativePath, chars: z.number().int().positive(), ...base }),
+    z.object({ type: z.literal("fileMissing"), path: RelativePath, ...base }),
+    z.object({
+      type: z.literal("toolVersion"),
+      tool: ToolSchema,
+      min: z.string().regex(/^\d+\.\d+\.\d+$/, "Use a version like 22.13.0").optional(),
+      ...base,
+    }),
     z.object({ type: z.literal("all"), checks: z.array(CheckSchema).min(1), ...base }),
   ]) as z.ZodType<Check>
 );
@@ -149,5 +166,23 @@ export const LEVELS: Record<number, { title: string; project: string }> = {
 /** Collects every path a check reads, so tools can tell which files a step is about. */
 export function checkPaths(check: Check): string[] {
   if (check.type === "all") return check.checks.flatMap(checkPaths);
+  if (check.type === "toolVersion") return [];
   return [check.path];
+}
+
+/** Compares "22.13.0"-style versions. Returns true if `version` is at least `min`. */
+export function versionAtLeast(version: string, min: string): boolean {
+  const a = parseVersion(version);
+  const b = parseVersion(min);
+  if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) return a[i] > b[i];
+  }
+  return true;
+}
+
+/** Pulls "22.13.0" out of output like "v22.13.0" or "git version 2.43.0.windows.1". */
+export function parseVersion(text: string): [number, number, number] | undefined {
+  const m = /(\d+)\.(\d+)(?:\.(\d+))?/.exec(text);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)] : undefined;
 }

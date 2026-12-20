@@ -1,4 +1,4 @@
-import type { Check } from "@appforge/lesson-schema";
+import { versionAtLeast, type Check, type Tool } from "@appforge/lesson-schema";
 
 /**
  * How the checker looks at the learner's files. The VS Code extension passes
@@ -10,7 +10,11 @@ export interface PracticeFolder {
   readText(path: string): Promise<string | undefined>;
   /** "file", "folder", or undefined if nothing is there. */
   kind(path: string): Promise<"file" | "folder" | undefined>;
+  /** Output of "<tool> --version", or undefined if the tool isn't installed. */
+  toolVersion?(tool: Tool): Promise<string | undefined>;
 }
+
+const TOOL_NAMES: Record<Tool, string> = { node: "Node.js", npm: "npm", git: "Git" };
 
 export interface CheckResult {
   passed: boolean;
@@ -84,6 +88,28 @@ export async function runCheck(check: Check, folder: PracticeFolder): Promise<Ch
         : fail(check.message ?? `${check.path} doesn't match what this step asks for yet.`, check.path);
     }
 
+    case "fileMissing": {
+      const k = await folder.kind(check.path);
+      return k === undefined
+        ? pass(`${check.path} is gone.`)
+        : fail(check.message ?? `"${check.path}" is still there. This step needs it moved, renamed or removed.`, check.path);
+    }
+
+    case "toolVersion": {
+      const name = TOOL_NAMES[check.tool];
+      const out = folder.toolVersion ? await folder.toolVersion(check.tool) : undefined;
+      if (!out)
+        return fail(
+          check.message ??
+            `I can't find ${name} on your computer. If you just installed it, close VS Code completely and open it again so it can see the new program.`
+        );
+      if (check.min && !versionAtLeast(out, check.min))
+        return fail(
+          `You have ${name} ${out.trim()}, but this course needs ${check.min} or newer. Install the newer version, then close and reopen VS Code.`
+        );
+      return pass(`${name} ${out.trim()} is installed.`);
+    }
+
     case "minLength": {
       const text = await readOrFail(check.path, folder);
       if (typeof text !== "string") return text; // a missing file explains itself best
@@ -119,7 +145,10 @@ function fail(message: string, path?: string): CheckResult {
 }
 
 /** An in-memory practice folder, used by tests and by the content validator. */
-export function memoryFolder(files: Record<string, string>): PracticeFolder {
+export function memoryFolder(
+  files: Record<string, string>,
+  tools: Partial<Record<Tool, string>> = {}
+): PracticeFolder {
   const norm = (p: string) => p.replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/$/, "");
   const map = new Map(Object.entries(files).map(([k, v]) => [norm(k), v]));
   return {
@@ -131,6 +160,9 @@ export function memoryFolder(files: Record<string, string>): PracticeFolder {
       if (map.has(p)) return "file";
       for (const k of map.keys()) if (k.startsWith(p + "/")) return "folder";
       return undefined;
+    },
+    async toolVersion(tool) {
+      return tools[tool];
     },
   };
 }

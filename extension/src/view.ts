@@ -28,8 +28,9 @@ export class LessonView implements vscode.WebviewViewProvider {
       const p = c.progress.get(l.id);
       return { id: l.id, title: l.title, level: l.level, minutes: l.minutes, done: !!p.completedAt };
     });
+    const tools = { setup: c.setup ?? null, setupRunning: c.setupRunning, hasApp: c.appFolders.length > 0 };
     const cur = c.current();
-    if (!c.root || !cur) return { hasFolder: !!c.root, lessons, current: null };
+    if (!c.root || !cur) return { hasFolder: !!c.root, lessons, current: null, ...tools };
 
     const { lesson, p } = cur;
     const idx = p.step;
@@ -40,6 +41,7 @@ export class LessonView implements vscode.WebviewViewProvider {
     return {
       hasFolder: true,
       lessons,
+      ...tools,
       current: {
         id: lesson.id,
         title: lesson.title,
@@ -89,6 +91,12 @@ export class LessonView implements vscode.WebviewViewProvider {
         return c.next();
       case "back":
         return c.back();
+      case "restartStep":
+        return c.restartStep();
+      case "checkSetup":
+        return c.checkSetup();
+      case "runApp":
+        return c.runApp();
       case "quizDone":
         return c.quizDone();
       case "chooseLesson":

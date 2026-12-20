@@ -31,3 +31,19 @@ test("quiz answer must point at an option", () => {
     false
   );
 });
+
+import { versionAtLeast, parseVersion } from "../src/index.ts";
+
+test("versions compare numerically", () => {
+  assert.equal(versionAtLeast("v22.13.0", "22.13.0"), true);
+  assert.equal(versionAtLeast("v22.9.0", "22.13.0"), false);
+  assert.equal(versionAtLeast("v26.0.0", "22.13.0"), true);
+  assert.equal(versionAtLeast("git version 2.43.0.windows.1", "2.0.0"), true);
+  assert.deepEqual(parseVersion("10.9"), [10, 9, 0]);
+  assert.equal(versionAtLeast("not installed", "1.0.0"), false);
+});
+
+test("toolVersion only allows known tools", () => {
+  assert.equal(CheckSchema.safeParse({ type: "toolVersion", tool: "node", min: "22.13.0" }).success, true);
+  assert.equal(CheckSchema.safeParse({ type: "toolVersion", tool: "rm" }).success, false);
+});

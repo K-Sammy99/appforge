@@ -6,6 +6,9 @@ A **free** course inside VS Code that takes you from never having coded to build
 - **Check my work:** AppForge looks at your files and tells you exactly what's missing, not just "wrong".
 - **Hints, not answers:** each hint gives away a little more. The full solution is there if you really need it.
 - **Still stuck?** Every step links to free videos and guides that explain the same idea another way.
+- **Start this step over:** puts your files back to how they were when the step began. New files are moved to a `.appforge-trash` folder, never deleted.
+- **Check my setup:** shows whether Node.js, npm and Git are installed, with links to fix anything missing.
+- **Run my app:** starts your app in one click, ready for your browser or phone.
 - **Private:** your progress stays on your computer. No account, no tracking.
 
 ## Get started
@@ -14,7 +17,7 @@ A **free** course inside VS Code that takes you from never having coded to build
 2. Click **Create my practice folder**, and pick a place such as your Documents folder.
 3. Follow the lesson in the AppForge panel.
 
-Commands (press `Ctrl+Shift+P` / `Cmd+Shift+P` and type "AppForge"): **Start Learning**, **Check My Work** (`Ctrl+Alt+Enter` / `Cmd+Alt+Enter`), **Show a Hint**, **Choose a Lesson**, **Reset My Progress**.
+Commands (press `Ctrl+Shift+P` / `Cmd+Shift+P` and type "AppForge"): **Start Learning**, **Check My Work** (`Ctrl+Alt+Enter` / `Cmd+Alt+Enter`), **Show a Hint**, **Start This Step Over**, **Check My Setup**, **Run My App**, **Choose a Lesson**, **Reset My Progress**.
 
 ## The course
 
@@ -27,6 +30,6 @@ Commands (press `Ctrl+Shift+P` / `Cmd+Shift+P` and type "AppForge"): **Start Lea
 | 4 | Accounts, databases, testing, Git | Habit tracker |
 | 5 | Performance, security, publishing | Your own app, in the stores |
 
-Lessons are being added level by level. This is an early version: Level 0, Lesson 1 is ready.
+Lessons are being added level by level. This is an early version: all of Level 0 (5 lessons) is ready.
 
 Website, source code and issue tracker: https://github.com/K-Sammy99/appforge. AppForge is open source (MIT) and lesson text is CC BY 4.0.

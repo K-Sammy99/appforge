@@ -80,4 +80,14 @@ details.lesson summary { cursor: pointer; font-weight: 600; }
 .feedback.pass { color: var(--pass); }
 .feedback.fail { color: var(--fail); }
 
-footer { margin-top: 24px; border-top: 1px solid var(--vscode-panel-border); padding-top: 8px; }
+footer { margin-top: 24px; border-top: 1px solid var(--vscode-panel-border); padding-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.restart { margin: 4px 0 0; font-size: 0.9em; }
+.setup { border: 1px solid var(--vscode-panel-border); border-radius: 6px; padding: 4px 12px 8px; margin-top: 16px; }
+.setup ul { list-style: none; padding: 0; margin: 0; }
+.setup li { margin: 8px 0; }
+.setup .mark { display: inline-block; width: 1.2em; font-weight: 700; }
+.setup li.ok .mark { color: var(--pass); }
+.setup li.bad .mark { color: var(--vscode-errorForeground, #f14c4c); }
+.setup li.warn .mark { opacity: 0.7; }
+.setup .advice { display: block; margin-left: 1.2em; font-size: 0.9em; opacity: 0.85; }
+.setup a { display: inline-block; margin-left: 1.2em; font-size: 0.9em; }

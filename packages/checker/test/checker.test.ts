@@ -75,3 +75,22 @@ test("all stops at the first failure and can override its message", async () => 
   assert.equal(r.passed, false);
   assert.equal(r.message, "Make the folder and the file");
 });
+
+test("fileMissing", async () => {
+  assert.equal((await runCheck({ type: "fileMissing", path: "gone.txt" }, folder)).passed, true);
+  assert.equal((await runCheck({ type: "fileMissing", path: "hello.txt" }, folder)).passed, false);
+});
+
+test("toolVersion: missing, too old, and fine", async () => {
+  const none = memoryFolder({});
+  const r1 = await runCheck({ type: "toolVersion", tool: "node", min: "22.13.0" }, none);
+  assert.equal(r1.passed, false);
+  assert.match(r1.message, /can't find Node.js/);
+  const old = memoryFolder({}, { node: "v20.11.1" });
+  const r2 = await runCheck({ type: "toolVersion", tool: "node", min: "22.13.0" }, old);
+  assert.equal(r2.passed, false);
+  assert.match(r2.message, /needs 22.13.0 or newer/);
+  const ok = memoryFolder({}, { node: "v26.15.1\n", git: "git version 2.43.0.windows.1" });
+  assert.equal((await runCheck({ type: "toolVersion", tool: "node", min: "22.13.0" }, ok)).passed, true);
+  assert.equal((await runCheck({ type: "toolVersion", tool: "git" }, ok)).passed, true);
+});

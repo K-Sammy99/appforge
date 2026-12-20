@@ -11,6 +11,8 @@ import {
   unsavedPaths,
 } from "./practice";
 import { LessonView } from "./view";
+import { findAppFolders, runMyApp, setupReport, type SetupItem } from "./tools";
+import { planRestore, restore, SnapshotStore, takeSnapshot } from "./snapshots";
 
 /** Holds everything the lesson panel shows, and reacts to the learner's buttons. */
 export class Course {
@@ -18,6 +20,10 @@ export class Course {
   root: vscode.Uri | undefined;
   lastResult: CheckResult | undefined;
   checking = false;
+  setup: SetupItem[] | undefined;
+  setupRunning = false;
+  appFolders: string[] = [];
+  readonly snapshots: SnapshotStore;
   private highlight = vscode.window.createTextEditorDecorationType({
     isWholeLine: true,
     backgroundColor: "rgba(212, 175, 55, 0.15)",
@@ -30,7 +36,19 @@ export class Course {
 
   constructor(readonly ctx: vscode.ExtensionContext, readonly progress: ProgressStore) {
     this.status.command = "appforge.lesson.focus";
-    ctx.subscriptions.push(this.highlight, this.status);
+    this.snapshots = new SnapshotStore(ctx.storageUri);
+    const watcher = vscode.workspace.createFileSystemWatcher("**/package.json");
+    const update = () => void this.updateAppFolders();
+    watcher.onDidCreate(update);
+    watcher.onDidChange(update);
+    watcher.onDidDelete(update);
+    ctx.subscriptions.push(this.highlight, this.status, watcher);
+  }
+
+  async updateAppFolders() {
+    const before = this.appFolders.join("|");
+    this.appFolders = this.root ? await findAppFolders(this.root) : [];
+    if (this.appFolders.join("|") !== before) this.refresh();
   }
 
   async init() {
@@ -40,6 +58,7 @@ export class Course {
       await this.progress.setCurrentLesson(this.lessons[0].id);
     }
     if (this.root) await this.prepareCurrentLesson();
+    await this.updateAppFolders();
     this.refresh();
   }
 
@@ -95,6 +114,9 @@ export class Course {
     const c = this.current();
     if (!c || !this.root) return;
     const step = c.lesson.steps[c.p.step];
+    if (step && !c.p.passed.includes(step.id) && !(await this.snapshots.get(c.lesson.id, step.id))) {
+      await this.snapshots.save(c.lesson.id, step.id, await takeSnapshot(this.root));
+    }
     if (!step?.focus) return;
     const uri = vscode.Uri.joinPath(this.root, ...step.focus.path.split("/"));
     if (!(await exists(uri))) return; // creating it is part of the lesson
@@ -186,6 +208,60 @@ export class Course {
     this.refresh();
   }
 
+  /** Puts the practice folder back to how it was when this step started. */
+  async restartStep() {
+    const c = this.current();
+    if (!c || !this.root) return;
+    const step = c.lesson.steps[c.p.step];
+    if (!step) return;
+    const snap = await this.snapshots.get(c.lesson.id, step.id);
+    if (!snap) {
+      void vscode.window.showInformationMessage("There's nothing saved for this step yet, so there's nothing to undo.");
+      return;
+    }
+    const plan = await planRestore(this.root, snap);
+    const total = plan.changed.length + plan.recreated.length + plan.moved.length;
+    if (!total) {
+      void vscode.window.showInformationMessage("Your files already look the same as when this step started.");
+      return;
+    }
+    const lines = [
+      plan.changed.length ? `Put back: ${plan.changed.join(", ")}` : "",
+      plan.recreated.length ? `Bring back: ${plan.recreated.join(", ")}` : "",
+      plan.moved.length ? `Move to the .appforge-trash folder (not deleted): ${plan.moved.join(", ")}` : "",
+    ].filter(Boolean);
+    const ok = await vscode.window.showWarningMessage(
+      "Start this step over? Your files go back to how they were when the step began.",
+      { modal: true, detail: lines.join("\n") },
+      "Start over"
+    );
+    if (!ok) return;
+    await restore(this.root, snap, plan);
+    c.p.passed = c.p.passed.filter((id) => id !== step.id);
+    await this.progress.set(c.lesson.id, c.p);
+    this.lastResult = undefined;
+    this.refresh();
+    await this.focusStep();
+  }
+
+  async checkSetup() {
+    if (this.setupRunning) return;
+    this.setupRunning = true;
+    this.refresh();
+    try {
+      this.setup = await setupReport();
+    } finally {
+      this.setupRunning = false;
+      this.refresh();
+    }
+    await vscode.commands.executeCommand("appforge.lesson.focus");
+  }
+
+  async runApp() {
+    if (!this.root) return;
+    await runMyApp(this.root);
+  }
+
   async quizDone() {
     const c = this.current();
     if (!c) return;
@@ -254,8 +330,12 @@ export async function activate(ctx: vscode.ExtensionContext) {
     vscode.commands.registerCommand("appforge.hint", () => course.hint()),
     vscode.commands.registerCommand("appforge.chooseLesson", () => course.chooseLesson()),
     vscode.commands.registerCommand("appforge.resetProgress", () => course.resetProgress()),
+    vscode.commands.registerCommand("appforge.checkSetup", () => course.checkSetup()),
+    vscode.commands.registerCommand("appforge.runApp", () => course.runApp()),
+    vscode.commands.registerCommand("appforge.restartStep", () => course.restartStep()),
     vscode.workspace.onDidChangeWorkspaceFolders(async () => {
       course.root = await findPracticeFolder();
+      await course.updateAppFolders();
       course.refresh();
     })
   );

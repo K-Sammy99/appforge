@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import type { PracticeFolder } from "@appforge/checker";
+import { toolVersion } from "./tools";
 
 /** Every practice folder has this small file, so AppForge can recognise it. */
 export const MARKER = ".appforge.json";
@@ -89,6 +90,7 @@ export function practiceFolderReader(root: vscode.Uri): PracticeFolder {
         return undefined;
       }
     },
+    toolVersion,
   };
 }
 

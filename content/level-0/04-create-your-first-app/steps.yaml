@@ -1,0 +1,173 @@
+steps:
+  - id: create
+    title: Create the app
+    task: |
+      Open a terminal **in your practice folder** (the prompt should end with your practice folder's name) and run:
+
+      ```
+      npx create-expo-app@latest my-first-app --template blank-typescript
+      ```
+
+      - If it asks **"Ok to proceed? (y)"**, type `y` and press **Enter**.
+      - It takes a few minutes to download everything. Wait until it finishes and the prompt comes back.
+
+      `npx` runs a tool straight from npm without installing it first.
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: my-first-app/package.json
+          pattern: "\"expo\"\\s*:"
+          message: "I can't find my-first-app/package.json yet. Run the command in the terminal, wait for it to finish, then check again. If it failed with an error, see the hints."
+        - type: folderExists
+          path: my-first-app/node_modules
+          message: "Your app was created, but its packages haven't finished downloading. Wait for the command to finish (the prompt comes back), then check again."
+    hints:
+      - "Check the prompt first: it should end with your practice folder's name, not terminal-practice. Use cd .. to go up if needed."
+      - "Copy the whole command in one line. my-first-app is the name of the folder it will create; --template blank-typescript picks the simplest starter."
+      - "If it says npx isn't recognized, go back to Lesson 3: Node.js isn't installed yet, or VS Code needs reopening. If it fails while downloading, check your internet connection and run the command again."
+    solution: |
+      In a terminal at your practice folder:
+
+      ```
+      npx create-expo-app@latest my-first-app --template blank-typescript
+      ```
+
+      Answer `y` if asked, and wait for it to finish.
+    success: You have a real app project. Look in the Explorer for the my-first-app folder.
+    links:
+      - title: "Creating your first universal Expo app (video)"
+        url: https://www.youtube.com/watch?v=m1-bc53EGh8
+        kind: video
+        source: Expo (official)
+        checked: "2026-12-20"
+      - title: "create-expo-app"
+        url: https://docs.expo.dev/more/create-expo/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: explore
+    title: Find your app's words
+    task: |
+      In the Explorer, open **`my-first-app/App.tsx`**. Somewhere in it is the sentence your app shows on screen, between `<Text>` and `</Text>`.
+
+      Then open **`notes/first-app.md`** (AppForge added it for you), copy that sentence onto the first line instead of `___`, and save.
+    focus:
+      path: my-first-app/App.tsx
+    check:
+      type: fileContains
+      path: notes/first-app.md
+      text: Open up App.tsx
+      message: "notes/first-app.md doesn't have your app's sentence yet. In App.tsx, find the words between <Text> and </Text>, copy them into first-app.md, and save."
+    hints:
+      - "Click the arrow next to my-first-app in the Explorer to see its files, then click App.tsx."
+      - "Look for a line that starts with <Text>. The words after it, up to </Text>, are what your app shows."
+      - "Select those words, copy them (Ctrl+C or Cmd+C), open notes/first-app.md, replace the first ___ and save."
+    solution: |
+      The sentence is **Open up App.tsx to start working on your app!** Put it on the first line of `notes/first-app.md` and save.
+    success: "You just read real app code. <Text> shows words on screen: you'll change them next lesson."
+    links: []
+
+  - id: web-support
+    title: Add support for the web browser
+    task: |
+      So that everyone can see their app in a browser, add three web packages. In the terminal, go into your app's folder and install them:
+
+      ```
+      cd my-first-app
+      npx expo install react-dom react-native-web @expo/metro-runtime
+      ```
+
+      `npx expo install` is npm with extra help from Expo: it picks the versions that match your app.
+    check:
+      type: fileMatches
+      path: my-first-app/package.json
+      pattern: "\"react-native-web\"\\s*:"
+      message: "my-first-app/package.json doesn't list react-native-web yet. Make sure you ran cd my-first-app first, then the npx expo install command, and wait for it to finish."
+    hints:
+      - "The prompt must end with my-first-app before you install. If it doesn't, run cd my-first-app."
+      - Copy the install command as one line. It names three packages separated by spaces.
+      - "When it finishes, open my-first-app/package.json: react-native-web should be in the list under dependencies."
+    solution: |
+      ```
+      cd my-first-app
+      npx expo install react-dom react-native-web @expo/metro-runtime
+      ```
+    success: Your app can now run in a web browser as well as on phones.
+    links:
+      - title: "Develop websites with Expo"
+        url: https://docs.expo.dev/workflow/web/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: run
+    title: See your app running
+    task: |
+      Click **▶ Run my app** at the bottom of the AppForge panel. (Or type `npx expo start` in a terminal inside `my-first-app`.)
+
+      When the QR code appears in the terminal:
+      - press **w** to open your app in the web browser, **or**
+      - on Android, scan the QR code with the **Expo Go** app (same Wi-Fi as your computer).
+
+      When you see your app, write where you saw it (`browser` or `phone`) on the last line of `notes/first-app.md`, and save.
+    check:
+      type: fileMatches
+      path: notes/first-app.md
+      pattern: "running in[^:\\n]*:\\s*(browser|phone|web|android|iphone|ios|chrome|edge|firefox|safari|both)"
+      flags: i
+      message: "Write browser or phone instead of the ___ on the last line of notes/first-app.md, then save."
+    hints:
+      - "If you don't see ▶ Run my app at the bottom of the AppForge panel, type npx expo start in a terminal whose prompt ends with my-first-app."
+      - "The first start can take a minute. When you see the QR code, click in the terminal and press the w key. Your browser opens your app."
+      - "Phone not connecting? Check that it's on the same Wi-Fi as your computer, or use the browser: it works everywhere."
+    solution: |
+      Click **▶ Run my app**, press **w** when the QR code appears, then put `browser` on the last line of `notes/first-app.md` and save.
+    success: That's your app, running! Leave it running for the next lesson. You'll see your changes appear instantly.
+    links:
+      - title: "Expo Go version mismatch: what to do"
+        url: https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+      - title: "Creating your first universal Expo app (video)"
+        url: https://www.youtube.com/watch?v=m1-bc53EGh8
+        kind: video
+        source: Expo (official)
+        checked: "2026-12-20"
+
+quiz:
+  - question: Which file holds the code for what appears on your app's screen?
+    options:
+      - package.json
+      - App.tsx
+      - node_modules
+    answer: 1
+    explanation: App.tsx is your app. package.json lists packages, and node_modules holds downloaded code you never edit.
+  - question: What's a way to see your app that works on every computer?
+    options:
+      - Press w in the terminal to open it in a web browser
+      - Email it to yourself
+      - Open package.json
+    answer: 0
+    explanation: The browser preview works everywhere. Phones are great too, but need Expo Go and the same Wi-Fi.
+  - question: How do you stop your app from running?
+    options:
+      - Delete the my-first-app folder
+      - Click in its terminal and press Ctrl+C
+      - Close the Explorer
+    answer: 1
+    explanation: Ctrl+C stops whatever is running in a terminal. Your files are safe; start the app again whenever you like.
+
+links:
+  - title: "Create a project"
+    url: https://docs.expo.dev/get-started/create-a-project/
+    kind: docs
+    source: Expo documentation
+    checked: "2026-12-20"
+  - title: "Expo Go version mismatch: what to do"
+    url: https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/
+    kind: docs
+    source: Expo documentation
+    checked: "2026-12-20"

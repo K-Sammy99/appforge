@@ -1,0 +1,181 @@
+steps:
+  - id: mkdir
+    title: Make a folder with a command
+    task: |
+      Open the terminal (**Terminal → New Terminal**), type this command, and press **Enter**:
+
+      ```
+      mkdir terminal-practice
+      ```
+
+      Look in the Explorer: a new folder appeared.
+    check:
+      type: folderExists
+      path: terminal-practice
+    hints:
+      - "Open the terminal from the menu at the top: Terminal → New Terminal. It appears at the bottom of VS Code."
+      - "Click inside the terminal panel so your typing goes there, then type mkdir terminal-practice exactly, with one space after mkdir."
+      - "Press Enter to run it. If you see an error, check the spelling: terminal-practice with a dash in the middle."
+    solution: |
+      In the terminal, type `mkdir terminal-practice` and press **Enter**.
+    success: You made a folder without touching the mouse.
+    links:
+      - title: "Terminal basics in VS Code"
+        url: https://code.visualstudio.com/docs/terminal/basics
+        kind: docs
+        source: VS Code documentation
+        checked: "2026-12-20"
+      - title: "Command line basics for beginners (1-hour free course)"
+        url: https://www.freecodecamp.org/news/command-line-basics-for-beginners
+        kind: course
+        source: freeCodeCamp
+        checked: "2026-12-20"
+
+  - id: cd-and-mkdir
+    title: Go into the folder and make another one
+    task: |
+      Move **into** `terminal-practice` with `cd`, then make a folder called `level-up` inside it:
+
+      ```
+      cd terminal-practice
+      mkdir level-up
+      ```
+
+      Notice how the prompt changes after `cd`: it now ends with `terminal-practice`.
+    check:
+      type: folderExists
+      path: terminal-practice/level-up
+      message: "I can't find terminal-practice/level-up. If level-up appeared next to terminal-practice instead of inside it, you made it before running cd. Run cd terminal-practice first, then mkdir level-up."
+    hints:
+      - "Run the two commands one at a time: type the first, press Enter, then the second, press Enter."
+      - "After cd terminal-practice, the prompt should end with terminal-practice. That tells you where the next command will happen."
+      - "In the Explorer, click the arrow next to terminal-practice to open it. level-up should be inside."
+    solution: |
+      ```
+      cd terminal-practice
+      mkdir level-up
+      ```
+    success: "cd is how you move around. Remember: the prompt always shows where you are."
+    links:
+      - title: "Terminal basics in VS Code"
+        url: https://code.visualstudio.com/docs/terminal/basics
+        kind: docs
+        source: VS Code documentation
+        checked: "2026-12-20"
+
+  - id: echo-file
+    title: Make a file with a command
+    task: |
+      You're still inside `terminal-practice`. Make a file called `note.txt` with some text in it:
+
+      ```
+      echo hello > note.txt
+      ```
+
+      The `>` means "put the result into this file".
+    check:
+      type: fileExists
+      path: terminal-practice/note.txt
+      message: "I can't find note.txt inside terminal-practice. Check the prompt ends with terminal-practice (if not, run cd terminal-practice), then run the echo command again."
+    hints:
+      - Check the prompt still ends with terminal-practice. If you opened a new terminal, you'll need cd terminal-practice again.
+      - "Type it exactly: echo, a space, hello, a space, >, a space, note.txt"
+      - Look in the Explorer. note.txt should be inside terminal-practice, next to level-up.
+    solution: |
+      ```
+      echo hello > note.txt
+      ```
+    success: You wrote a file without opening it. Programs make files like this all the time.
+    links: []
+
+  - id: mv-rename
+    title: Rename a file with mv
+    task: |
+      Rename `note.txt` to `renamed.txt`:
+
+      ```
+      mv note.txt renamed.txt
+      ```
+    check:
+      type: all
+      checks:
+        - type: fileExists
+          path: terminal-practice/renamed.txt
+        - type: fileMissing
+          path: terminal-practice/note.txt
+          message: "note.txt is still there. mv renames a file, so after it runs, only renamed.txt should be left."
+    hints:
+      - "mv takes two names: the file's current name first, then the new name."
+      - Make sure you're still inside terminal-practice. Run ls to see what's in the current folder. You should see note.txt.
+      - "Type: mv note.txt renamed.txt and press Enter. Then run ls again to see the change."
+    solution: |
+      ```
+      mv note.txt renamed.txt
+      ```
+    success: mv both moves and renames. To a computer, renaming is just moving a file to a new name.
+    links:
+      - title: "Command line basics for beginners (1-hour free course)"
+        url: https://www.freecodecamp.org/news/command-line-basics-for-beginners
+        kind: course
+        source: freeCodeCamp
+        checked: "2026-12-20"
+
+  - id: cd-up
+    title: Go back up
+    task: |
+      Go back up to your practice folder with `cd ..` (two dots), then make one last folder there:
+
+      ```
+      cd ..
+      mkdir back-home
+      ```
+    check:
+      type: all
+      checks:
+        - type: folderExists
+          path: back-home
+          message: "I can't find back-home in your practice folder. Run cd .. first, check the prompt ends with your practice folder's name, then run mkdir back-home."
+        - type: fileMissing
+          path: terminal-practice/back-home
+          message: "back-home ended up inside terminal-practice, so cd .. didn't run first. That's fine: run cd .. then mkdir back-home again."
+    hints:
+      - "'..' means the folder above the one you're in."
+      - After cd .. the prompt should end with your practice folder's name (for example appforge-practice).
+      - "Run cd .. then mkdir back-home, one at a time."
+    solution: |
+      ```
+      cd ..
+      mkdir back-home
+      ```
+    success: You can now move around your computer by typing. You'll use these commands in every lesson from now on.
+    links: []
+
+quiz:
+  - question: What does `cd ..` do?
+    options:
+      - Deletes the current folder
+      - Goes up to the folder above
+      - Lists the files in the folder
+    answer: 1
+    explanation: "'..' means the folder above, so cd .. moves you up one level."
+  - question: You made a file with `echo` in the terminal. Where can you see it?
+    options:
+      - Only in the terminal
+      - In the terminal and in the Explorer, because they show the same files
+      - Nowhere until you restart VS Code
+    answer: 1
+    explanation: The terminal and the Explorer are two ways of looking at the same folders and files.
+  - question: How do you know which folder the next command will run in?
+    options:
+      - The prompt shows the current folder
+      - It always runs in your Documents folder
+      - You can't know
+    answer: 0
+    explanation: The text before the prompt shows where you are. Check it whenever a command doesn't do what you expected.
+
+links:
+  - title: "Terminal basics in VS Code"
+    url: https://code.visualstudio.com/docs/terminal/basics
+    kind: docs
+    source: VS Code documentation
+    checked: "2026-12-20"

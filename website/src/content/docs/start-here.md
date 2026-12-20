@@ -37,8 +37,20 @@ Soon you'll also be able to search for "AppForge" in the Extensions view and cli
 
 From here, AppForge guides you. Read each step, do it, and press **Check my work**.
 
+## What Level 0 covers
+
+1. **Meet VS Code**: files, folders and saving
+2. **The terminal**: typing commands
+3. **Install Node.js**: the tool that builds your apps (AppForge guides you through it)
+4. **Create your first app**: and see it in your browser or on your phone
+5. **Make it yours**: change words, colours and text, and fix your first error
+
+By the end you'll have your own app running. No phone? No problem: every lesson works with your web browser.
+
 ## Something went wrong?
 
 - **I can't find "Install from VSIX".** Make sure you're in the Extensions view, then look for the **⋯** at the top of it, not at the top of the VS Code window.
 - **The AppForge icon isn't there.** Press `Ctrl+Shift+P` (`Cmd+Shift+P` on a Mac), type **AppForge: Start Learning**, and press Enter.
+- **A lesson says Node.js isn't found, but I installed it.** Quit VS Code completely and reopen it. Then click **Check my setup** at the bottom of the AppForge panel.
+- **My phone won't open my app.** Use the browser instead (press **w** in the terminal where your app is running). Expo Go on phones only runs the newest Expo version, and on iPhone it may not work at all.
 - **Something else.** [Open an issue on GitHub](https://github.com/K-Sammy99/appforge/issues) and describe what happened. Screenshots help.

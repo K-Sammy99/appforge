@@ -1,0 +1,159 @@
+steps:
+  - id: install
+    title: Install Node.js
+    task: |
+      Download and install the **LTS** version of Node.js from the [Node.js download page](https://nodejs.org/en/download). Then **close VS Code completely and open it again**, and come back to this step.
+
+      The checker asks your computer which version of Node.js it has, so you don't need to type anything here.
+    check:
+      type: toolVersion
+      tool: node
+      min: "22.13.0"
+    hints:
+      - On the download page, make sure the version says LTS and the operating system matches your computer, then download the installer (.msi on Windows, .pkg on Mac).
+      - "If you installed it but the check still fails: close VS Code completely (File → Exit on Windows, Cmd+Q on Mac), then open it again. Closing just the window isn't enough."
+      - "Still failing? On Windows, restart your computer once. Then click Check my setup at the bottom of this panel to see exactly what AppForge finds."
+    solution: |
+      1. Download the LTS installer from [nodejs.org/en/download](https://nodejs.org/en/download) and run it with the default options.
+      2. Quit VS Code completely and reopen it.
+      3. Press **Check my work**.
+    success: Node.js is installed. Your computer can now run JavaScript.
+    links:
+      - title: "Download Node.js"
+        url: https://nodejs.org/en/download
+        kind: docs
+        source: Node.js (official)
+        checked: "2026-12-20"
+      - title: "Set up your environment"
+        url: https://docs.expo.dev/get-started/set-up-your-environment/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: npm
+    title: Make sure npm came too
+    task: |
+      npm is installed together with Node.js. Open the terminal and run:
+
+      ```
+      npm --version
+      ```
+
+      Then press **Check my work**.
+    check:
+      type: toolVersion
+      tool: npm
+    hints:
+      - npm comes with Node.js, so if the last step passed, this one usually passes too.
+      - "If the terminal says npm isn't recognized: close every terminal (the trash-can icon on the terminal panel), then open a new one."
+      - If it still fails, reinstall Node.js with the default options and reopen VS Code.
+    solution: |
+      Run `npm --version` in a new terminal. If it shows a number, press **Check my work**.
+    success: npm is ready. You'll use it to download the packages your apps are built from.
+    links:
+      - title: "Download Node.js (includes npm)"
+        url: https://nodejs.org/en/download
+        kind: docs
+        source: Node.js (official)
+        checked: "2026-12-20"
+
+  - id: versions-file
+    title: Write down your versions
+    task: |
+      Run these two commands in the terminal:
+
+      ```
+      node --version
+      npm --version
+      ```
+
+      Create a file called **`versions.txt`** in your practice folder and type both version numbers into it, for example:
+
+      ```
+      node v26.15.1
+      npm 11.4.2
+      ```
+
+      (Your numbers will be different.) Save the file. Reading output from the terminal is a skill you'll use constantly.
+    check:
+      type: fileMatches
+      path: versions.txt
+      pattern: "\\d+\\.\\d+\\.\\d+[\\s\\S]*\\d+\\.\\d+\\.\\d+"
+      message: "versions.txt needs two version numbers, each like 26.15.1 (three numbers with dots). Copy them from the terminal, then save."
+    hints:
+      - Create versions.txt in the Explorer, like you did in Lesson 1, or with the terminal.
+      - "Each version is three numbers separated by dots, like 26.15.1. The v in front of Node's number is fine either way."
+      - You can select text in the terminal and copy it with Ctrl+C (Cmd+C on a Mac). Don't forget to save.
+    solution: |
+      Make `versions.txt` and put in two lines with the numbers your terminal showed, such as `node v26.15.1` and `npm 11.4.2`, then save.
+    success: When something goes wrong later, "what versions do you have?" is the first question anyone will ask. Now you know how to answer.
+    links: []
+
+  - id: hello-js
+    title: Run your first JavaScript
+    task: |
+      Create a file called **`hello.js`** in your practice folder with this one line in it:
+
+      ```js
+      console.log("Hello from Node!");
+      ```
+
+      Save it. Then run it in the terminal (make sure the prompt is in your practice folder):
+
+      ```
+      node hello.js
+      ```
+
+      The terminal prints `Hello from Node!`. `console.log` means "show this message". Try changing the message and running it again.
+    focus:
+      path: hello.js
+      line: 1
+    check:
+      type: fileMatches
+      path: hello.js
+      pattern: "console\\.log\\(\\s*([\"'`]).+\\1\\s*\\)"
+      message: "hello.js needs a line like console.log(\"Hello from Node!\"); with the message inside quotes and brackets. Check that every opening ( and \" has a matching closing one, then save."
+    hints:
+      - The file name must end in .js. That's how Node knows it's JavaScript.
+      - "Copy the line exactly, including the brackets ( ) and the quote marks \" \". The semicolon at the end is optional."
+      - If the terminal says it can't find hello.js, your prompt is in a different folder. Run cd .. until the prompt ends with your practice folder's name.
+    solution: |
+      `hello.js`:
+
+      ```js
+      console.log("Hello from Node!");
+      ```
+
+      Then in the terminal: `node hello.js`
+    success: You just wrote and ran a program. Every app you build from here is made of lines like this one.
+    links: []
+
+quiz:
+  - question: What does npm do?
+    options:
+      - It downloads ready-made code packages into your project
+      - It draws your app's screens
+      - It's another name for the terminal
+    answer: 0
+    explanation: npm, the Node Package Manager, fetches packages that other developers published, a bit like an app store for code.
+  - question: Which Node.js version should you install?
+    options:
+      - The newest one, whatever it's called
+      - The LTS version
+      - Any version from any website
+    answer: 1
+    explanation: LTS means Long-Term Support. It's the stable version, and it's what tools like Expo are tested with. Always get it from nodejs.org.
+  - question: You installed Node.js but the terminal says "node is not recognized". What's the most likely fix?
+    options:
+      - Reinstall Windows
+      - Close VS Code completely and open it again
+      - Rename the file
+    answer: 1
+    explanation: Programs only notice newly installed tools when they start. Quitting and reopening VS Code fixes this almost every time.
+
+links:
+  - title: "Download Node.js"
+    url: https://nodejs.org/en/download
+    kind: docs
+    source: Node.js (official)
+    checked: "2026-12-20"

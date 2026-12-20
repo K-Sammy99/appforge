@@ -2,34 +2,105 @@
   "name": "appforge",
   "displayName": "AppForge: Learn to Build Mobile Apps",
   "description": "A free course inside VS Code that teaches you to build mobile apps from scratch. It explains each idea, tells you what to do, checks your work and gives hints.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "k-sammy99",
   "license": "MIT",
   "private": true,
-  "repository": { "type": "git", "url": "https://github.com/K-Sammy99/appforge" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/K-Sammy99/appforge"
+  },
   "homepage": "https://github.com/K-Sammy99/appforge#readme",
-  "bugs": { "url": "https://github.com/K-Sammy99/appforge/issues" },
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["Education", "Other"],
-  "keywords": ["learn", "course", "mobile", "react native", "expo", "beginner", "tutorial"],
+  "bugs": {
+    "url": "https://github.com/K-Sammy99/appforge/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Education",
+    "Other"
+  ],
+  "keywords": [
+    "learn",
+    "course",
+    "mobile",
+    "react native",
+    "expo",
+    "beginner",
+    "tutorial"
+  ],
   "main": "./dist/extension.js",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "viewsContainers": {
-      "activitybar": [{ "id": "appforge", "title": "AppForge", "icon": "media/icon.svg" }]
+      "activitybar": [
+        {
+          "id": "appforge",
+          "title": "AppForge",
+          "icon": "media/icon.svg"
+        }
+      ]
     },
     "views": {
-      "appforge": [{ "type": "webview", "id": "appforge.lesson", "name": "Lesson" }]
+      "appforge": [
+        {
+          "type": "webview",
+          "id": "appforge.lesson",
+          "name": "Lesson"
+        }
+      ]
     },
     "commands": [
-      { "command": "appforge.start", "title": "Start Learning", "category": "AppForge" },
-      { "command": "appforge.check", "title": "Check My Work", "category": "AppForge" },
-      { "command": "appforge.hint", "title": "Show a Hint", "category": "AppForge" },
-      { "command": "appforge.chooseLesson", "title": "Choose a Lesson", "category": "AppForge" },
-      { "command": "appforge.resetProgress", "title": "Reset My Progress", "category": "AppForge" }
+      {
+        "command": "appforge.start",
+        "title": "Start Learning",
+        "category": "AppForge"
+      },
+      {
+        "command": "appforge.check",
+        "title": "Check My Work",
+        "category": "AppForge"
+      },
+      {
+        "command": "appforge.hint",
+        "title": "Show a Hint",
+        "category": "AppForge"
+      },
+      {
+        "command": "appforge.chooseLesson",
+        "title": "Choose a Lesson",
+        "category": "AppForge"
+      },
+      {
+        "command": "appforge.resetProgress",
+        "title": "Reset My Progress",
+        "category": "AppForge"
+      },
+      {
+        "command": "appforge.checkSetup",
+        "title": "Check My Setup",
+        "category": "AppForge"
+      },
+      {
+        "command": "appforge.runApp",
+        "title": "Run My App",
+        "category": "AppForge"
+      },
+      {
+        "command": "appforge.restartStep",
+        "title": "Start This Step Over",
+        "category": "AppForge"
+      }
     ],
     "keybindings": [
-      { "command": "appforge.check", "key": "ctrl+alt+enter", "mac": "cmd+alt+enter" }
+      {
+        "command": "appforge.check",
+        "key": "ctrl+alt+enter",
+        "mac": "cmd+alt+enter"
+      }
     ],
     "walkthroughs": [
       {
@@ -41,8 +112,12 @@
             "id": "start",
             "title": "Start learning",
             "description": "AppForge creates a practice folder for you and opens your first lesson.\n[Start Learning](command:appforge.start)",
-            "media": { "markdown": "media/walkthrough.md" },
-            "completionEvents": ["onCommand:appforge.start"]
+            "media": {
+              "markdown": "media/walkthrough.md"
+            },
+            "completionEvents": [
+              "onCommand:appforge.start"
+            ]
           }
         ]
       }
