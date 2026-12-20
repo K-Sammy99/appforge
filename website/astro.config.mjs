@@ -12,7 +12,7 @@ const levelGroups = LEVEL_TITLES.flatMap((title, n) =>
 );
 
 export default defineConfig({
-  site: "https://appforge.vercel.app",
+  site: "https://appforge-henna.vercel.app",
   integrations: [
     starlight({
       title: "AppForge",

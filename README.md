@@ -4,8 +4,8 @@
 
 AppForge is a VS Code extension plus a website. The extension opens lessons beside your code, tells you exactly what to do, checks your work, and gives hints when you're stuck. Every step also links to free videos and guides that explain the same idea another way.
 
-- 🌐 **Website:** https://appforge.vercel.app
-- 🧩 **Install the extension:** see [Start here](https://appforge.vercel.app/start-here/)
+- 🌐 **Website:** https://appforge-henna.vercel.app
+- 🧩 **Install the extension:** see [Start here](https://appforge-henna.vercel.app/start-here/)
 - 💸 **Free forever.** No accounts, no tracking: progress stays on your computer.
 
 > **Status: early preview.** Level 0, Lesson 1 is ready. Lessons are being added level by level.
@@ -65,7 +65,7 @@ Push a tag such as `v0.1.0` (or run the **Release extension** workflow from the 
 
 ## Contributing
 
-Reports, resource suggestions and lessons are welcome. See [Help make AppForge](https://appforge.vercel.app/contribute/).
+Reports, resource suggestions and lessons are welcome. See [Help make AppForge](https://appforge-henna.vercel.app/contribute/).
 
 ## Licence
 

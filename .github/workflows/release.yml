@@ -32,4 +32,4 @@ jobs:
           files: extension/appforge.vsix
           body: |
             Install: download **appforge.vsix** below, then in VS Code open Extensions → ⋯ → **Install from VSIX...**
-            Full guide: https://appforge.vercel.app/start-here/
+            Full guide: https://appforge-henna.vercel.app/start-here/
