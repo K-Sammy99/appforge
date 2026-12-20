@@ -47,6 +47,10 @@ test("explainError recognises common beginner errors", () => {
     ["'npx' is not recognized as an internal or external command", /Check my setup/],
     ["Error: Text strings must be rendered within a <Text> component.", /inside <Text>/],
     ["error TS2322: Type 'string' is not assignable to type 'number'.", /string is used where TypeScript expects number/],
+    ["Author identity unknown\n*** Please tell me who you are.", /git config --global user.name/],
+    ["AuthApiError: Email address not authorized", /same email as your Supabase account/],
+    ['{"code":"42501","message":"permission denied for table habits"}', /grant select, insert, update, delete on table public.habits/],
+    ["new row violates row-level security policy for table \"habits\"", /let the database fill it in/],
   ];
   for (const [text, re] of cases) assert.match(explainError(text)?.help ?? "", re, text);
   const ex = explainError("/home/a/tip.ts:3\nconsole.log(totl);\nReferenceError: totl is not defined")!;

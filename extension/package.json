@@ -2,7 +2,7 @@
   "name": "appforge",
   "displayName": "AppForge: Learn to Build Mobile Apps",
   "description": "A free course inside VS Code that teaches you to build mobile apps from scratch. It explains each idea, tells you what to do, checks your work and gives hints.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "k-sammy99",
   "license": "MIT",
   "private": true,

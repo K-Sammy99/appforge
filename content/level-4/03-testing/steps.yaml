@@ -1,0 +1,184 @@
+steps:
+  - id: setup
+    title: Set up the test folder
+    task: |
+      AppForge added `habits.ts` (the fixed habit logic), `habits.test.ts` (one test), `package.json` and `tsconfig.json` to your `level-4` folder.
+
+      So VS Code understands Node's testing tools, install their type descriptions. In the `level-4` folder:
+
+      ```
+      npm install --save-dev @types/node
+      ```
+
+      Then run the tests:
+
+      ```
+      npm test
+      ```
+
+      You'll see 1 test pass.
+    check:
+      type: fileMatches
+      path: level-4/package.json
+      pattern: "\"@types/node\"\\s*:"
+      message: "level-4/package.json doesn't list @types/node yet. In the level-4 folder, run npm install --save-dev @types/node."
+    hints:
+      - "Run the command inside level-4: the prompt should end with level-4."
+      - "--save-dev means \"only needed while developing\", not in the finished app."
+      - "If VS Code still underlines node:test in red, close and reopen habits.test.ts."
+    solution: |
+      ```
+      cd level-4
+      npm install --save-dev @types/node
+      npm test
+      ```
+    success: Your tests run. Now write more.
+    links:
+      - title: "Node.js test runner"
+        url: https://nodejs.org/api/test.html
+        kind: docs
+        source: Node.js documentation
+        checked: "2026-12-20"
+
+  - id: test-is-done-on
+    title: Test isDoneOn
+    task: |
+      In **`level-4/habits.test.ts`**, add a test below the first one:
+
+      ```ts
+      test("isDoneOn is true on a done day and false on other days", () => {
+        assert.equal(isDoneOn(walk, "2026-12-19"), true);
+        assert.equal(isDoneOn(walk, "2026-12-17"), false);
+      });
+      ```
+
+      Run `npm test`: 2 tests pass.
+    focus:
+      path: level-4/habits.test.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-4/habits.test.ts
+          pattern: "isDoneOn\\("
+          message: "Add a test that calls isDoneOn(...) and checks the result with assert.equal."
+        - type: runOutput
+          path: level-4/habits.test.ts
+          expect:
+            - pattern: "(?:# |ℹ )pass ([2-9]|[1-9]\\d)\\b"
+              describe: "at least 2 passing tests"
+            - pattern: "(?:# |ℹ )fail 0\\b"
+              describe: "0 failing tests"
+    hints:
+      - "One test can contain several assert lines. All of them must pass."
+      - "Check both sides: a day that IS done, and a day that ISN'T."
+      - "If a test fails, read the message: it shows the actual and the expected value."
+    solution: |
+      ```ts
+      test("isDoneOn is true on a done day and false on other days", () => {
+        assert.equal(isDoneOn(walk, "2026-12-19"), true);
+        assert.equal(isDoneOn(walk, "2026-12-17"), false);
+      });
+      ```
+    success: Two behaviours, checked automatically every time.
+    links: []
+
+  - id: test-streak
+    title: Test the tricky streak rules
+    task: |
+      Add three tests for `streak`, including two edge cases:
+
+      ```ts
+      test("streak counts the days in a row up to today", () => {
+        assert.equal(streak(walk, "2026-12-20"), 3);
+      });
+
+      test("streak still counts when today isn't done yet", () => {
+        assert.equal(streak(walk, "2026-12-21"), 3);
+      });
+
+      test("streak is 0 after missing a day", () => {
+        assert.equal(streak(walk, "2026-12-23"), 0);
+      });
+      ```
+
+      Run `npm test`. Then **see a test catch a bug**: in `habits.ts`, change the `- 1` in `previousDay` to `+ 1`, run `npm test` (red!), then change it back (green).
+    focus:
+      path: level-4/habits.test.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-4/habits.test.ts
+          pattern: "streak\\([\\s\\S]*streak\\("
+          message: "Add tests that call streak(...) for different days."
+        - type: runOutput
+          path: level-4/habits.test.ts
+          expect:
+            - pattern: "(?:# |ℹ )pass ([4-9]|[1-9]\\d)\\b"
+              describe: "at least 4 passing tests"
+            - pattern: "(?:# |ℹ )fail 0\\b"
+              describe: "0 failing tests (did you change previousDay back?)"
+    hints:
+      - "Today is the 20th in the first test. In the second, \"today\" is the 21st, not done yet, but the 18th to the 20th still count."
+      - "In the third, the 21st and 22nd were missed, so the streak is 0."
+      - "If a test fails after the bug experiment, make sure previousDay subtracts 1 again."
+    solution: |
+      Add the three tests from the task, then run `npm test`: 5 tests pass, 0 fail.
+    success: Your tests caught a real bug in a second. That's why every professional team writes them.
+    links:
+      - title: "Node.js test runner"
+        url: https://nodejs.org/api/test.html
+        kind: docs
+        source: Node.js documentation
+        checked: "2026-12-20"
+
+  - id: into-app
+    title: Move the tested code into your app
+    task: |
+      Your habit logic is tested, so it's ready for the real app. Copy **`level-4/habits.ts`** to **`habit-app/src/lib/habits.ts`** (make the `lib` folder inside `src`).
+
+      In the Explorer, right-click `habits.ts` → **Copy**, then right-click `habit-app/src` → New Folder `lib`, right-click `lib` → **Paste**.
+    check:
+      type: fileMatches
+      path: habit-app/src/lib/habits.ts
+      pattern: "export function streak\\("
+      message: "Copy level-4/habits.ts to habit-app/src/lib/habits.ts."
+    hints:
+      - "The new file's path must be exactly habit-app/src/lib/habits.ts."
+      - "Copy, don't move, so your tests in level-4 keep working."
+      - "Or in the terminal, from your practice folder: mkdir habit-app/src/lib, then copy the file."
+    solution: |
+      Copy `level-4/habits.ts` into a new folder, `habit-app/src/lib/`.
+    success: Tested code, ready to use. In the next lessons you'll connect it to accounts and a database.
+    links: []
+
+quiz:
+  - question: Why write automated tests if you can check by hand?
+    options:
+      - They re-check everything in seconds, every time code changes
+      - They make the app run faster
+      - Users can see them
+    answer: 0
+    explanation: Tests catch new bugs in old features straight away, without anyone having to remember to check.
+  - question: What does assert.equal(streak(walk, "2026-12-23"), 0) check?
+    options:
+      - That the streak is 0 on the 23rd, after missed days
+      - That walk has 0 dates
+      - Nothing; it changes the streak
+    answer: 0
+    explanation: assert.equal compares the actual result with the expected value and fails the test if they differ.
+  - question: Which is a good edge case to test for a streak?
+    options:
+      - Today isn't done yet
+      - The habit's name is long
+      - The screen is dark
+    answer: 0
+    explanation: Edge cases sit at boundaries, like today vs yesterday, where off-by-one bugs hide.
+
+links:
+  - title: "Node.js test runner"
+    url: https://nodejs.org/api/test.html
+    kind: docs
+    source: Node.js documentation
+    checked: "2026-12-20"

@@ -134,10 +134,13 @@ async function safeReaddir(dir: string): Promise<string[]> {
   }
 }
 
-async function readTree(dir: string, prefix = ""): Promise<Record<string, string>> {
+export async function readTree(dir: string, prefix = ""): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
-    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    // Git can't store a folder called .git inside the repository, so lesson files
+    // use "dot-git" and it becomes ".git" here (used by the Git lesson's examples).
+    const name = entry.name === "dot-git" ? ".git" : entry.name;
+    const rel = prefix ? `${prefix}/${name}` : name;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) Object.assign(out, await readTree(full, rel));
     else out[rel] = await fs.readFile(full, "utf8");

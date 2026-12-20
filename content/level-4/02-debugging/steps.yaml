@@ -1,0 +1,130 @@
+steps:
+  - id: days-done
+    title: "Bug 1: the wrong count"
+    task: |
+      AppForge put **`level-4/debug-me.ts`** in your practice folder. Run it:
+
+      ```
+      cd level-4
+      node debug-me.ts
+      ```
+
+      The comment at the top says what it **should** print. The first line says **6** days, but the habit has 5 dates. Find the bug in `daysDone` and fix it.
+    focus:
+      path: level-4/debug-me.ts
+      line: 12
+    check:
+      type: runOutput
+      path: level-4/debug-me.ts
+      expect:
+        - pattern: "Days done: 5\\b"
+          describe: "Days done: 5"
+    hints:
+      - "Count the dates in walk.doneDates by hand: there are 5."
+      - "Look at what daysDone returns. Is anything added that shouldn't be?"
+      - "The length of a list already counts every item. Remove the + 1."
+    solution: |
+      ```ts
+      function daysDone(habit: Habit): number {
+        return habit.doneDates.length;
+      }
+      ```
+    success: An off-by-one bug. The most common bug in programming, and you just fixed one.
+    links:
+      - title: "Node.js debugging in VS Code (JavaScript Debug Terminal)"
+        url: https://code.visualstudio.com/docs/nodejs/nodejs-debugging
+        kind: docs
+        source: VS Code documentation
+        checked: "2026-12-20"
+
+  - id: is-done-on
+    title: "Bug 2: the missing first day"
+    task: |
+      The second line says the habit was **not** done on 2026-12-14, but that's the very first date in the list.
+
+      Use a **breakpoint**: put a red dot on the `return` line inside `isDoneOn`, run `node debug-me.ts` in a **JavaScript Debug Terminal**, and hover over `habit.doneDates.indexOf(date)` to see its value. Then fix the comparison.
+    focus:
+      path: level-4/debug-me.ts
+      line: 16
+    check:
+      type: runOutput
+      path: level-4/debug-me.ts
+      expect:
+        - pattern: "Done on 2026-12-14: true"
+          describe: "Done on 2026-12-14: true"
+    hints:
+      - "indexOf gives the position of an item in a list, and -1 if it isn't there."
+      - "2026-12-14 is the first item, so its position is 0. Is 0 > 0?"
+      - "Found means the position is 0 or more: use >= 0. Or simply use habit.doneDates.includes(date)."
+    solution: |
+      ```ts
+      function isDoneOn(habit: Habit, date: string): boolean {
+        return habit.doneDates.indexOf(date) >= 0;
+      }
+      ```
+    success: A comparison bug, found by looking at the real value instead of guessing.
+    links:
+      - title: "Debugging in VS Code"
+        url: https://code.visualstudio.com/docs/debugtest/debugging
+        kind: docs
+        source: VS Code documentation
+        checked: "2026-12-20"
+
+  - id: streak
+    title: "Bug 3: the broken streak"
+    task: |
+      The streak should be **3** (the 18th, 19th and 20th in a row), but it says 1.
+
+      The bug isn't in `streak` itself. Add a `console.log` inside the `while` loop to print `day` each time round, and run it. Which way are the dates going? Then fix the function that's wrong.
+    focus:
+      path: level-4/debug-me.ts
+    check:
+      type: runOutput
+      path: level-4/debug-me.ts
+      expect:
+        - pattern: "Current streak: 3\\b"
+          describe: "Current streak: 3"
+    hints:
+      - "Add console.log(\"checking\", day); as the first line inside the while loop."
+      - "The streak counts backwards from today. What does previousDay(\"2026-12-20\") return?"
+      - "previousDay adds 1 instead of subtracting 1. Change + 1 to - 1, and remove your console.log."
+    solution: |
+      ```ts
+      function previousDay(date: string): string {
+        const d = new Date(date + "T00:00:00Z");
+        d.setUTCDate(d.getUTCDate() - 1);
+        return d.toISOString().slice(0, 10);
+      }
+      ```
+    success: All three bugs fixed. The third was hiding in a different function from where the symptom showed. That happens a lot.
+    links: []
+
+quiz:
+  - question: indexOf returns -1 when an item isn't in the list. What does it return for the first item?
+    options:
+      - "1"
+      - "0"
+      - "-1"
+    answer: 1
+    explanation: Lists start counting at 0, so the first item is at position 0. That's why > 0 missed it.
+  - question: What is a breakpoint?
+    options:
+      - A line where the debugger pauses your code so you can inspect values
+      - A line that crashes the program
+      - A comment
+    answer: 0
+    explanation: A breakpoint (the red dot) pauses the code at that line, so you can look at every variable at that moment.
+  - question: The streak was wrong, but the bug was in previousDay. What does that teach you?
+    options:
+      - The symptom can show up far from the cause, so follow the values
+      - Always rewrite the whole program
+      - Bugs are always in the last function
+    answer: 0
+    explanation: Follow the data back to where it first goes wrong, instead of fixing wherever the symptom appears.
+
+links:
+  - title: "Debugging in VS Code"
+    url: https://code.visualstudio.com/docs/debugtest/debugging
+    kind: docs
+    source: VS Code documentation
+    checked: "2026-12-20"

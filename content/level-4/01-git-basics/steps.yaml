@@ -1,0 +1,199 @@
+steps:
+  - id: install-git
+    title: Install Git
+    task: |
+      Check whether you have Git: click **Check my setup** at the bottom of this panel.
+
+      If Git is missing, follow the steps for your computer in [Installing Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git) (on Windows, download the installer it links to) and install it with the default options. Then **quit VS Code completely and reopen it**.
+
+      Then press **Check my work**.
+    check:
+      type: toolVersion
+      tool: git
+    hints:
+      - "On a Mac, typing git --version in the terminal may offer to install Apple's developer tools, which include Git. That works too."
+      - "After installing, VS Code only notices Git once you quit it completely and open it again."
+      - "Click Check my setup to see exactly what AppForge finds."
+    solution: |
+      Install Git using [Installing Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git), keeping the default options, then quit and reopen VS Code.
+    success: Git is installed.
+    links:
+      - title: "Installing Git (Windows, Mac and Linux)"
+        url: https://git-scm.com/book/en/v2/Getting-Started-Installing-Git
+        kind: docs
+        source: Git (official)
+        checked: "2026-12-20"
+
+  - id: create-project
+    title: Tell Git who you are, and create the project
+    task: |
+      Git labels every commit with your name and email. Tell it once (use your own details):
+
+      ```
+      git config --global user.name "Ama Mensah"
+      git config --global user.email "ama@example.com"
+      ```
+
+      Then, **from your practice folder**, create the habit tracker and clear out the example code, like in Level 3:
+
+      ```
+      npx create-expo-app@latest habit-app
+      cd habit-app
+      npm run reset-project
+      ```
+
+      Answer **`n`** to the reset question. Because Git is installed, `create-expo-app` turns the project into a Git project for you.
+    check:
+      type: all
+      checks:
+        - type: folderExists
+          path: habit-app/.git
+          message: "habit-app isn't a Git project yet. Inside habit-app, run git init."
+        - type: fileMissing
+          path: habit-app/src/app/explore.tsx
+          message: "The example screens are still there. Inside habit-app, run npm run reset-project and answer n."
+    hints:
+      - "The .git folder is hidden in VS Code's Explorer, which is normal. Git keeps its history there; never edit it by hand."
+      - "If habit-app was created before you installed Git, run git init inside habit-app to make it a Git project."
+      - "The email can be any address. If you'll use GitHub later, use the one from your GitHub account."
+    solution: |
+      ```
+      git config --global user.name "Your Name"
+      git config --global user.email "you@example.com"
+      npx create-expo-app@latest habit-app
+      cd habit-app
+      npm run reset-project
+      ```
+    success: Your project exists, and Git is watching it.
+    links:
+      - title: "Git: first-time setup"
+        url: https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup
+        kind: docs
+        source: Pro Git book (free)
+        checked: "2026-12-20"
+
+  - id: first-commit
+    title: Make your first commit
+    task: |
+      Inside `habit-app`, see what changed, then save it:
+
+      ```
+      git status
+      git add -A
+      git commit -m "Start my habit app"
+      ```
+
+      Then look at your history:
+
+      ```
+      git log --oneline
+      ```
+    check:
+      type: fileContains
+      path: habit-app/.git/logs/HEAD
+      text: Start my habit app
+      message: "I can't find a commit called \"Start my habit app\". Inside habit-app, run git add -A, then git commit -m \"Start my habit app\"."
+    hints:
+      - "If Git says \"Please tell me who you are\", run the two git config commands from the last step, then commit again."
+      - "-m means \"message\". The message goes in quotes."
+      - "Press q to leave git log if it fills the screen."
+    solution: |
+      ```
+      git add -A
+      git commit -m "Start my habit app"
+      ```
+    success: Your first save point. Whatever happens next, you can always get back here.
+    links:
+      - title: "Git basics: recording changes"
+        url: https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository
+        kind: docs
+        source: Pro Git book (free)
+        checked: "2026-12-20"
+
+  - id: second-commit
+    title: Change something, then commit it
+    task: |
+      1. In `src/app/_layout.tsx`, give the home screen a title:
+
+         ```tsx
+         import { Stack } from 'expo-router';
+
+         export default function RootLayout() {
+           return (
+             <Stack>
+               <Stack.Screen name="index" options={{ title: 'Habits' }} />
+             </Stack>
+           );
+         }
+         ```
+
+      2. In `src/app/index.tsx`, change the text to `Build good habits, one day at a time.`
+      3. Run `git status`: Git lists the two files you changed. Then commit:
+
+         ```
+         git add -A
+         git commit -m "Add app title"
+         ```
+
+      Bonus: click the **Source Control** icon in VS Code's Activity Bar (it looks like a branch). It shows the same changes, and lets you commit with buttons.
+    focus:
+      path: habit-app/src/app/_layout.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/app/_layout.tsx
+          pattern: "Stack\\.Screen\\s+name=[\"']index[\"'][^>]*title:\\s*['\"]Habits['\"]"
+          message: "In _layout.tsx, add <Stack.Screen name=\"index\" options={{ title: 'Habits' }} /> inside <Stack> ... </Stack>."
+        - type: fileContains
+          path: habit-app/.git/logs/HEAD
+          text: Add app title
+          message: "I can't find a commit called \"Add app title\". Run git add -A, then git commit -m \"Add app title\"."
+    hints:
+      - "Save both files before you run git add."
+      - "git status before and after git add shows what's going into the commit."
+      - "git log --oneline should now show both of your commits."
+    solution: |
+      Change both files, save, then:
+
+      ```
+      git add -A
+      git commit -m "Add app title"
+      ```
+    success: "Change, check, commit: that's the rhythm professionals work in. You'll commit again at the end of Level 4."
+    links:
+      - title: "Using Git source control in VS Code"
+        url: https://code.visualstudio.com/docs/sourcecontrol/overview
+        kind: docs
+        source: VS Code documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: What is a commit?
+    options:
+      - A saved snapshot of your project, with a message about what changed
+      - A message to another developer
+      - A backup on GitHub
+    answer: 0
+    explanation: Commits are save points in your project's history. They stay on your computer unless you push them somewhere like GitHub.
+  - question: What does git add -A do?
+    options:
+      - Chooses all your changes to go into the next commit
+      - Commits immediately
+      - Adds a new file
+    answer: 0
+    explanation: git add picks what goes into the next commit; git commit then saves it with a message.
+  - question: Which is the best commit message?
+    options:
+      - "\"stuff\""
+      - "\"Fix streak count after midnight\""
+      - "\"asdf\""
+    answer: 1
+    explanation: Good messages say what the change does, so the history makes sense months later.
+
+links:
+  - title: "Pro Git book (free)"
+    url: https://git-scm.com/book/en/v2
+    kind: docs
+    source: git-scm.com
+    checked: "2026-12-20"

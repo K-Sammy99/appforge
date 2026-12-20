@@ -1,0 +1,391 @@
+steps:
+  - id: table
+    title: Create the table and its security rules
+    task: |
+      1. In `habit-app`, create a folder **`supabase`** and a file **`habits.sql`** in it with this SQL. Keeping it in your project means it's saved in Git too:
+
+         ```sql
+         -- Habits table for the AppForge habit tracker.
+         -- Paste this into the Supabase SQL Editor and click Run.
+         
+         -- 1. The table: one row per habit, owned by the user who created it.
+         create table public.habits (
+           id uuid primary key default gen_random_uuid(),
+           user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+           name text not null,
+           done_dates text[] not null default '{}',
+           created_at timestamptz not null default now()
+         );
+         
+         -- 2. Turn on Row Level Security: nobody can see any row until a policy allows it.
+         alter table public.habits enable row level security;
+         
+         -- 3. Let signed-in users use this table through the API (RLS still applies).
+         grant select, insert, update, delete on table public.habits to authenticated;
+         
+         -- 4. Policies: each user can only see and change their own habits.
+         create policy "Users can view their own habits"
+           on public.habits for select
+           to authenticated
+           using ((select auth.uid()) = user_id);
+         
+         create policy "Users can add their own habits"
+           on public.habits for insert
+           to authenticated
+           with check ((select auth.uid()) = user_id);
+         
+         create policy "Users can update their own habits"
+           on public.habits for update
+           to authenticated
+           using ((select auth.uid()) = user_id)
+           with check ((select auth.uid()) = user_id);
+         
+         create policy "Users can delete their own habits"
+           on public.habits for delete
+           to authenticated
+           using ((select auth.uid()) = user_id);
+         ```
+
+      2. In the Supabase dashboard, open the **SQL Editor**, paste the whole file, and click **Run**. You should see *Success. No rows returned*.
+      3. Open the **Table Editor**: you'll see your empty `habits` table.
+    focus:
+      path: habit-app/supabase/habits.sql
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/supabase/habits.sql
+          pattern: "create table public\\.habits"
+          flags: i
+          message: "Save the SQL in habit-app/supabase/habits.sql, starting with create table public.habits."
+        - type: fileMatches
+          path: habit-app/supabase/habits.sql
+          pattern: "alter table public\\.habits enable row level security"
+          flags: i
+          message: "Turn on Row Level Security: alter table public.habits enable row level security;"
+        - type: fileMatches
+          path: habit-app/supabase/habits.sql
+          pattern: "grant select, insert, update, delete on table public\\.habits to authenticated"
+          flags: i
+          message: "Add the grant: grant select, insert, update, delete on table public.habits to authenticated;"
+        - type: fileMatches
+          path: habit-app/supabase/habits.sql
+          pattern: "for select[\\s\\S]*auth\\.uid\\(\\)[\\s\\S]*for insert[\\s\\S]*with check"
+          flags: i
+          message: "Add the policies so each user can only see and add their own habits (using auth.uid() = user_id)."
+    hints:
+      - "Run the whole file at once. If you run it twice you'll see \"relation already exists\", which means it worked the first time."
+      - "\"permission denied for table habits\" in the app later means the grant line didn't run."
+      - "Policies are like bouncers: each one checks one kind of action (view, add, update, delete)."
+    solution: |
+      Save the SQL from the task as `habit-app/supabase/habits.sql`, then run it in the Supabase SQL Editor.
+    success: Your data is protected at the database itself. Even someone with your publishable key can't read another user's habits.
+    links:
+      - title: "Row Level Security"
+        url: https://supabase.com/docs/guides/database/postgres/row-level-security
+        kind: docs
+        source: Supabase documentation
+        checked: "2026-12-20"
+      - title: "Tables need explicit grants (2026 change)"
+        url: https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically
+        kind: article
+        source: Supabase changelog
+        checked: "2026-12-20"
+
+  - id: habit-list
+    title: Load and add habits
+    task: |
+      1. Create **`habit-app/src/components/habit-list.tsx`** (the full file is in **Show the solution**). The two database calls are:
+
+         ```tsx
+         const { data, error } = await supabase
+           .from('habits')
+           .select('id, name, done_dates')
+           .order('created_at');
+         ```
+
+         ```tsx
+         const { data, error } = await supabase
+           .from('habits')
+           .insert({ name: name })
+           .select('id, name, done_dates')
+           .single();
+         ```
+
+         Notice `insert` doesn't send a `user_id`: the database fills it in, and the insert policy checks it.
+
+      2. In **`src/app/index.tsx`**, show the list when someone is signed in: import `HabitList from '@/components/habit-list'`, and replace everything from `if (!session) {` to the end of the function with:
+
+         ```tsx
+         return session ? <HabitList session={session} /> : <SignIn />;
+         ```
+
+      Add two habits in your app, then look at the **Table Editor** in Supabase: your rows are there, with your user id.
+    focus:
+      path: habit-app/src/components/habit-list.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "from\\(['\"]habits['\"]\\)[\\s\\S]*?\\.select\\("
+          message: "Load habits with supabase.from('habits').select('id, name, done_dates')."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "\\.insert\\(\\s*\\{\\s*name"
+          message: "Add habits with supabase.from('habits').insert({ name: name })."
+        - type: fileMatches
+          path: habit-app/src/app/index.tsx
+          pattern: "<HabitList\\s+session=\\{session\\}\\s*/>"
+          message: "In index.tsx, show <HabitList session={session} /> when someone is signed in."
+    hints:
+      - "If the list stays empty with no error, check the Table Editor: are the rows there? Is the user_id yours?"
+      - "\"new row violates row-level security policy\" means the insert policy rejected the row. Don't send a user_id yourself."
+      - "Sign in with a second account: it sees none of the first account's habits. That's RLS working."
+    solution: |
+      **`src/components/habit-list.tsx`** (for this lesson)
+
+      ```tsx
+       import type { Session } from '@supabase/supabase-js';
+       import { useEffect, useState } from 'react';
+       import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+       
+       import { supabase } from '@/lib/supabase';
+       
+       type HabitRow = {
+         id: string;
+         name: string;
+         done_dates: string[];
+       };
+       
+       export default function HabitList({ session }: { session: Session }) {
+         const [habits, setHabits] = useState<HabitRow[]>([]);
+         const [text, setText] = useState('');
+         const [error, setError] = useState('');
+       
+         useEffect(() => {
+           const load = async () => {
+             const { data, error } = await supabase
+               .from('habits')
+               .select('id, name, done_dates')
+               .order('created_at');
+             if (error) {
+               setError(error.message);
+               return;
+             }
+             setHabits(data);
+           };
+           load();
+         }, []);
+       
+         const addHabit = async () => {
+           const name = text.trim();
+           if (name === '') return;
+           const { data, error } = await supabase
+             .from('habits')
+             .insert({ name: name })
+             .select('id, name, done_dates')
+             .single();
+           if (error) {
+             setError(error.message);
+             return;
+           }
+           setHabits([...habits, data]);
+           setText('');
+         };
+       
+         return (
+           <View style={styles.container}>
+             <View style={styles.header}>
+               <Text style={styles.email}>{session.user.email}</Text>
+               <Pressable onPress={() => supabase.auth.signOut()}>
+                 <Text style={styles.link}>Sign out</Text>
+               </Pressable>
+             </View>
+       
+             <View style={styles.inputRow}>
+               <TextInput
+                 style={styles.input}
+                 placeholder="New habit, e.g. Drink water"
+                 value={text}
+                 onChangeText={setText}
+                 onSubmitEditing={addHabit}
+               />
+               <Pressable style={styles.button} onPress={addHabit}>
+                 <Text style={styles.buttonText}>Add</Text>
+               </Pressable>
+             </View>
+       
+             {error !== '' && <Text style={styles.error}>{error}</Text>}
+             {habits.length === 0 && <Text style={styles.empty}>No habits yet. Add your first one above.</Text>}
+       
+             <ScrollView contentContainerStyle={styles.list}>
+               {habits.map((row) => (
+                 <View key={row.id} style={styles.card}>
+                   <Text style={styles.habitName}>{row.name}</Text>
+                 </View>
+               ))}
+             </ScrollView>
+           </View>
+         );
+       }
+       
+       const styles = StyleSheet.create({
+         container: {
+           flex: 1,
+           padding: 20,
+           gap: 12,
+         },
+         header: {
+           flexDirection: 'row',
+           justifyContent: 'space-between',
+           alignItems: 'center',
+         },
+         email: {
+           color: '#555',
+         },
+         link: {
+           color: '#1f5fd6',
+           fontWeight: 'bold',
+         },
+         inputRow: {
+           flexDirection: 'row',
+           gap: 8,
+         },
+         input: {
+           flex: 1,
+           borderWidth: 1,
+           borderColor: '#ccc',
+           borderRadius: 12,
+           paddingHorizontal: 12,
+           paddingVertical: 10,
+           fontSize: 16,
+         },
+         button: {
+           backgroundColor: '#1f5fd6',
+           borderRadius: 12,
+           paddingHorizontal: 16,
+           justifyContent: 'center',
+         },
+         buttonText: {
+           color: '#fff',
+           fontWeight: 'bold',
+         },
+         error: {
+           color: '#c0392b',
+         },
+         empty: {
+           color: '#777',
+         },
+         list: {
+           gap: 8,
+         },
+         card: {
+           flexDirection: 'row',
+           alignItems: 'center',
+           backgroundColor: '#fff',
+           borderRadius: 12,
+           padding: 16,
+           gap: 12,
+         },
+         cardMain: {
+           flex: 1,
+           gap: 4,
+         },
+         habitName: {
+           fontSize: 18,
+         },
+         done: {
+           color: '#2e7d32',
+           fontWeight: 'bold',
+         },
+         streak: {
+           color: '#777',
+         },
+         delete: {
+           color: '#c0392b',
+         },
+       });
+      ```
+
+      **`src/app/index.tsx`**
+
+      ```tsx
+       import type { Session } from '@supabase/supabase-js';
+       import { useEffect, useState } from 'react';
+       import { ActivityIndicator, StyleSheet, View } from 'react-native';
+       
+       import HabitList from '@/components/habit-list';
+       import SignIn from '@/components/sign-in';
+       import { supabase } from '@/lib/supabase';
+       
+       export default function Index() {
+         const [session, setSession] = useState<Session | null>(null);
+         const [checking, setChecking] = useState(true);
+       
+         useEffect(() => {
+           supabase.auth.getSession().then(({ data }) => {
+             setSession(data.session);
+             setChecking(false);
+           });
+           const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+             setSession(newSession);
+           });
+           return () => data.subscription.unsubscribe();
+         }, []);
+       
+         if (checking) {
+           return (
+             <View style={styles.center}>
+               <ActivityIndicator size="large" />
+             </View>
+           );
+         }
+       
+         return session ? <HabitList session={session} /> : <SignIn />;
+       }
+       
+       const styles = StyleSheet.create({
+         center: {
+           flex: 1,
+           justifyContent: 'center',
+         },
+       });
+      ```
+    success: Habits saved in a real database, private to each user. Try it on your phone and in the browser with the same account.
+    links:
+      - title: "Use Supabase with Expo React Native"
+        url: https://supabase.com/docs/guides/getting-started/quickstarts/expo-react-native
+        kind: docs
+        source: Supabase documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: What does Row Level Security do?
+    options:
+      - Refuses every row unless a policy allows it
+      - Makes the database faster
+      - Encrypts passwords
+    answer: 0
+    explanation: With RLS on, the database checks your policies for every row, so users only get what the rules allow.
+  - question: Why is the publishable key safe to put in your app?
+    options:
+      - Because RLS policies, not the key, decide what each user can see
+      - Because nobody can find it
+      - Because it expires every hour
+    answer: 0
+    explanation: Anyone can see the publishable key. Your policies, checked inside the database, are what protect the data.
+  - question: Why doesn't the app send user_id when adding a habit?
+    options:
+      - The database fills it in with auth.uid(), and the policy checks it
+      - user_id isn't needed
+      - Supabase guesses it
+    answer: 0
+    explanation: The column's default is auth.uid(), the signed-in user. The insert policy makes sure nobody can add a habit for someone else.
+
+links:
+  - title: "Row Level Security"
+    url: https://supabase.com/docs/guides/database/postgres/row-level-security
+    kind: docs
+    source: Supabase documentation
+    checked: "2026-12-20"

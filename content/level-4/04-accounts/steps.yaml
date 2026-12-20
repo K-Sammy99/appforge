@@ -1,0 +1,369 @@
+steps:
+  - id: project
+    title: Create a Supabase project and connect it
+    task: |
+      1. Go to [supabase.com](https://supabase.com), click **Start your project**, and create a free account.
+      2. Create a **New project**: name it `habit-app`, choose a region near you, and create a database password. Save it in your password manager; you won't need it in this course.
+      3. When the project is ready, click **Connect** at the top of the dashboard. Copy the **Project URL** and the **publishable key** (it starts with `sb_publishable_`).
+      4. In VS Code, create a file **`habit-app/.env.local`** with your two values:
+
+         ```
+         EXPO_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+         EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key_here
+         ```
+
+      No quotes and no spaces around `=`. **Never** paste a key that starts with `sb_secret_`.
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/.env.local
+          pattern: "^EXPO_PUBLIC_SUPABASE_URL=https://[a-z0-9-]+\\.supabase\\.co/?\\s*$"
+          flags: m
+          message: "habit-app/.env.local needs a line like EXPO_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co (no quotes, no spaces)."
+        - type: fileMatches
+          path: habit-app/.env.local
+          pattern: "^EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\\S+\\s*$"
+          flags: m
+          message: "Add a line EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_... with your publishable key."
+        - type: fileNotContains
+          path: habit-app/.env.local
+          text: sb_secret_
+          caseSensitive: true
+          message: "Stop: .env.local contains a SECRET key (sb_secret_...). Delete it now and use the publishable key (sb_publishable_...) instead. If you committed it anywhere, rotate it in Supabase under Settings, then API Keys."
+    hints:
+      - "The file name starts with a dot: .env.local, inside the habit-app folder (next to package.json)."
+      - "In the Connect dialog, choose a mobile or React framework if asked. You only need the URL and the publishable key."
+      - "Run git status in habit-app: .env.local should NOT appear, because .gitignore protects it."
+    solution: |
+      Create `habit-app/.env.local` with your Project URL and publishable key, exactly in the format shown in the task.
+    success: Your app knows where its backend lives, and Git will never share these settings.
+    links:
+      - title: "Understanding API keys"
+        url: https://supabase.com/docs/guides/getting-started/api-keys
+        kind: docs
+        source: Supabase documentation
+        checked: "2026-12-20"
+      - title: "Environment variables in Expo"
+        url: https://docs.expo.dev/guides/environment-variables/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: install
+    title: Install the Supabase packages
+    task: |
+      Stop your app if it's running (**Ctrl+C**). Inside `habit-app`:
+
+      ```
+      npx expo install @supabase/supabase-js react-native-url-polyfill @react-native-async-storage/async-storage
+      ```
+
+      - `@supabase/supabase-js` talks to Supabase.
+      - `react-native-url-polyfill` adds web-address tools that phones are missing.
+      - `@react-native-async-storage/async-storage` remembers the login, like your saved cities in Level 3.
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/package.json
+          pattern: "\"@supabase/supabase-js\"\\s*:"
+          message: "habit-app/package.json doesn't list @supabase/supabase-js yet. Run the install command inside habit-app."
+        - type: fileMatches
+          path: habit-app/package.json
+          pattern: "\"@react-native-async-storage/async-storage\"\\s*:"
+          message: "Install @react-native-async-storage/async-storage too. It's part of the same command."
+    hints:
+      - "The prompt must end with habit-app."
+      - "Copy the whole command: it installs three packages, separated by spaces."
+      - "npx expo install chooses versions that match your Expo version."
+    solution: |
+      ```
+      npx expo install @supabase/supabase-js react-native-url-polyfill @react-native-async-storage/async-storage
+      ```
+    success: Installed.
+    links:
+      - title: "Use Supabase with Expo React Native"
+        url: https://supabase.com/docs/guides/getting-started/quickstarts/expo-react-native
+        kind: docs
+        source: Supabase documentation
+        checked: "2026-12-20"
+
+  - id: client
+    title: Create the Supabase client
+    task: |
+      Create **`habit-app/src/lib/supabase.ts`**:
+
+      ```ts
+      import 'react-native-url-polyfill/auto';
+      import AsyncStorage from '@react-native-async-storage/async-storage';
+      import { createClient } from '@supabase/supabase-js';
+
+      const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
+      const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
+
+      // On the web, Expo first builds each page on a server, where there is no
+      // storage. Only remember the login when the app runs on a phone or in a browser.
+      const isServer = typeof window === 'undefined';
+
+      export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
+        auth: {
+          storage: isServer ? undefined : AsyncStorage,
+          persistSession: !isServer,
+          autoRefreshToken: !isServer,
+          detectSessionInUrl: false,
+        },
+      });
+      ```
+
+      Every file in your app will use this one `supabase` object.
+    focus:
+      path: habit-app/src/lib/supabase.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/lib/supabase.ts
+          pattern: "export const supabase = createClient\\("
+          message: "Create habit-app/src/lib/supabase.ts with export const supabase = createClient(...)."
+        - type: fileContains
+          path: habit-app/src/lib/supabase.ts
+          text: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+          caseSensitive: true
+          message: "Read the key from process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, not by pasting it into the code."
+        - type: fileMatches
+          path: habit-app/src/lib/supabase.ts
+          pattern: "isServer\\s*\\?\\s*undefined\\s*:\\s*AsyncStorage"
+          message: "Add the isServer line and use storage: isServer ? undefined : AsyncStorage, or the web version will crash."
+    hints:
+      - "Write process.env.EXPO_PUBLIC_... exactly like that, with dots. Expo only fills in variables written this way."
+      - "?? '' means: use an empty string if the variable is missing, instead of crashing."
+      - "Without the isServer guard, the web version crashes with \"window is not defined\"."
+    solution: |
+      Create `src/lib/supabase.ts` with the code from the task.
+    success: Your app can now talk to Supabase.
+    links:
+      - title: "Use Supabase with Expo React Native"
+        url: https://supabase.com/docs/guides/getting-started/quickstarts/expo-react-native
+        kind: docs
+        source: Supabase documentation
+        checked: "2026-12-20"
+
+  - id: sign-in
+    title: Sign up, sign in, sign out
+    task: |
+      1. Create **`habit-app/src/components/sign-in.tsx`**: a screen with email and password boxes and two buttons. Its key parts:
+
+         ```tsx
+         const signIn = async () => {
+           const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+           if (error) setMessage(error.message);
+         };
+
+         const signUp = async () => {
+           const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+           if (error) {
+             setMessage(error.message);
+           } else if (!data.session) {
+             setMessage('Check your email and click the link to confirm your account, then sign in.');
+           }
+         };
+         ```
+
+         The full file is in **Show the solution** below. Type it out rather than pasting, so you read each part.
+
+      2. Replace **`src/app/index.tsx`** so it shows `SignIn` when nobody is signed in, and "Signed in as…" with a **Sign out** button when someone is (full file in the solution). The key part:
+
+         ```tsx
+         useEffect(() => {
+           supabase.auth.getSession().then(({ data }) => {
+             setSession(data.session);
+             setChecking(false);
+           });
+           const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+             setSession(newSession);
+           });
+           return () => data.subscription.unsubscribe();
+         }, []);
+         ```
+
+      3. Run the app. **Create an account using the same email as your Supabase account**, click the link in the confirmation email, then sign in.
+    focus:
+      path: habit-app/src/app/index.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/sign-in.tsx
+          pattern: "signInWithPassword\\("
+          message: "In sign-in.tsx, sign people in with supabase.auth.signInWithPassword({ email, password })."
+        - type: fileMatches
+          path: habit-app/src/components/sign-in.tsx
+          pattern: "auth\\.signUp\\("
+          message: "In sign-in.tsx, create accounts with supabase.auth.signUp({ email, password })."
+        - type: fileMatches
+          path: habit-app/src/app/index.tsx
+          pattern: "onAuthStateChange\\("
+          message: "In index.tsx, listen for sign-in and sign-out with supabase.auth.onAuthStateChange(...)."
+        - type: fileMatches
+          path: habit-app/src/app/index.tsx
+          pattern: "<SignIn\\s*/>"
+          message: "Show <SignIn /> in index.tsx when nobody is signed in."
+    hints:
+      - "\"Email address not authorized\" means Supabase's free email sender won't send there. Use your Supabase account's email."
+      - "\"Email rate limit exceeded\" means too many emails this hour. Wait, or for practice only, turn off Confirm email in Supabase under Authentication, then Sign In / Providers, then Email."
+      - "The returned function in useEffect (return () => ...) stops listening when the screen closes."
+    solution: |
+      **`src/components/sign-in.tsx`**
+
+      ```tsx
+      import { useState } from 'react';
+      import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+      import { supabase } from '@/lib/supabase';
+
+      export default function SignIn() {
+        const [email, setEmail] = useState('');
+        const [password, setPassword] = useState('');
+        const [message, setMessage] = useState('');
+        const [busy, setBusy] = useState(false);
+
+        const signIn = async () => {
+          setBusy(true);
+          setMessage('');
+          const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+          if (error) setMessage(error.message);
+          setBusy(false);
+        };
+
+        const signUp = async () => {
+          setBusy(true);
+          setMessage('');
+          const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+          if (error) {
+            setMessage(error.message);
+          } else if (!data.session) {
+            setMessage('Check your email and click the link to confirm your account, then sign in.');
+          }
+          setBusy(false);
+        };
+
+        return (
+          <View style={styles.container}>
+            <Text style={styles.title}>Sign in to track your habits</Text>
+            <TextInput style={styles.input} placeholder="Email" autoCapitalize="none"
+              keyboardType="email-address" value={email} onChangeText={setEmail} />
+            <TextInput style={styles.input} placeholder="Password (at least 6 characters)"
+              secureTextEntry value={password} onChangeText={setPassword} />
+            <Pressable style={styles.button} onPress={signIn} disabled={busy}>
+              <Text style={styles.buttonText}>Sign in</Text>
+            </Pressable>
+            <Pressable style={styles.secondary} onPress={signUp} disabled={busy}>
+              <Text style={styles.secondaryText}>Create an account</Text>
+            </Pressable>
+            {message !== '' && <Text style={styles.message}>{message}</Text>}
+          </View>
+        );
+      }
+
+      const styles = StyleSheet.create({
+        container: { flex: 1, padding: 20, gap: 12 },
+        title: "{ fontSize: 20, fontWeight: 'bold' },"
+        input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
+        button: { backgroundColor: '#1f5fd6', borderRadius: 12, padding: 12, alignItems: 'center' },
+        buttonText: { color: '#fff', fontWeight: 'bold' },
+        secondary: { padding: 12, alignItems: 'center' },
+        secondaryText: { color: '#1f5fd6', fontWeight: 'bold' },
+        message: "{ color: '#c0392b' },"
+      });
+      ```
+
+      **`src/app/index.tsx`**
+
+      ```tsx
+      import type { Session } from '@supabase/supabase-js';
+      import { useEffect, useState } from 'react';
+      import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+
+      import SignIn from '@/components/sign-in';
+      import { supabase } from '@/lib/supabase';
+
+      export default function Index() {
+        const [session, setSession] = useState<Session | null>(null);
+        const [checking, setChecking] = useState(true);
+
+        useEffect(() => {
+          supabase.auth.getSession().then(({ data }) => {
+            setSession(data.session);
+            setChecking(false);
+          });
+          const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+            setSession(newSession);
+          });
+          return () => data.subscription.unsubscribe();
+        }, []);
+
+        if (checking) {
+          return (
+            <View style={styles.center}>
+              <ActivityIndicator size="large" />
+            </View>
+          );
+        }
+
+        if (!session) {
+          return <SignIn />;
+        }
+
+        return (
+          <View style={styles.center}>
+            <Text>Signed in as {session.user.email}</Text>
+            <Pressable onPress={() => supabase.auth.signOut()}>
+              <Text style={styles.link}>Sign out</Text>
+            </Pressable>
+          </View>
+        );
+      }
+
+      const styles = StyleSheet.create({
+        center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
+        link: { color: '#1f5fd6', fontWeight: 'bold' },
+      });
+      ```
+    success: Real accounts, in your own app. Reload the page and you stay signed in. Commit your work with Git!
+    links:
+      - title: "Password-based auth"
+        url: https://supabase.com/docs/guides/auth/passwords
+        kind: docs
+        source: Supabase documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: Which Supabase key is safe to put in your app?
+    options:
+      - The publishable key (sb_publishable_...)
+      - The secret key (sb_secret_...)
+      - Both
+    answer: 0
+    explanation: The publishable key is designed to be public and relies on your database's security rules. A secret key bypasses them and must never be in an app.
+  - question: Why put settings in .env.local?
+    options:
+      - The project's .gitignore keeps .env*.local files out of Git
+      - It makes the app faster
+      - Expo can only read that file name
+    answer: 0
+    explanation: Your .gitignore already lists .env*.local, so these settings are never committed or shared by accident.
+  - question: What does onAuthStateChange do?
+    options:
+      - Tells your app whenever someone signs in or out
+      - Changes the user's password
+      - Signs everyone out
+    answer: 0
+    explanation: It's a listener. Supabase calls it when the sign-in state changes, so your screen can update.
+
+links:
+  - title: "Use Supabase with Expo React Native"
+    url: https://supabase.com/docs/guides/getting-started/quickstarts/expo-react-native
+    kind: docs
+    source: Supabase documentation
+    checked: "2026-12-20"

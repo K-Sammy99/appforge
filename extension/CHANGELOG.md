@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+- Level 4, Pro skills: Git, Debugging, Testing your code, Accounts with Supabase, Your own database (Row Level Security with explicit grants), and the habit tracker project.
+- Explain an Error now covers Git identity, Supabase email limits, wrong passwords, database permission and security-rule errors.
+- Programs run by checks always get a clean test environment (fixes learner tests reporting in a machine format when AppForge itself runs under a test runner).
+- Check My Setup links to the current Git install guide.
+
 ## 0.5.0
 - Level 3, Real apps: An app with screens (Expo Router), Screens and links, Data from the internet, Loading and errors, Saving data on the device, and the weather app project (Open-Meteo, credited under CC BY 4.0).
 

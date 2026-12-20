@@ -64,8 +64,8 @@ export async function setupReport(): Promise<SetupItem[]> {
       version: git,
       ok: !!git,
       required: false,
-      advice: git ? "Ready." : "Optional for now. You'll install it in Level 4.",
-      link: { title: "Download Git", url: "https://git-scm.com/downloads" },
+      advice: git ? "Ready." : "Needed from Level 4. Level 4, Lesson 1 shows you how to install it.",
+      link: { title: "Installing Git", url: "https://git-scm.com/book/en/v2/Getting-Started-Installing-Git" },
     },
   ];
 }

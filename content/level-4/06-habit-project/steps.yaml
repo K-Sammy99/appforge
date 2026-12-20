@@ -1,0 +1,372 @@
+steps:
+  - id: tick-and-streak
+    title: Tick off today and show streaks
+    task: |
+      Update **`src/components/habit-list.tsx`** (the full file is in **Show the solution**):
+
+      1. Import your tested logic: `import { isDoneOn, streak, type Habit } from '@/lib/habits';`
+      2. Add the helpers `todayString()` (today as YYYY-MM-DD, in the user's own time zone) and `toHabit(row)`.
+      3. Add `toggleToday`, which adds or removes today and saves it:
+
+         ```tsx
+         const { error } = await supabase.from('habits').update({ done_dates: doneDates }).eq('id', row.id);
+         ```
+
+      4. Make each habit tappable, showing ✓ when done today and its streak: `streak(toHabit(row), today)`.
+
+      Tick a habit in your app, then check `done_dates` in the Supabase Table Editor.
+    focus:
+      path: habit-app/src/components/habit-list.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "\\.update\\(\\s*\\{\\s*done_dates[\\s\\S]*?\\.eq\\(\\s*['\"]id['\"]"
+          message: "Save the ticks with supabase.from('habits').update({ done_dates: doneDates }).eq('id', row.id)."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "import \\{[^}]*\\bstreak\\b[^}]*\\} from ['\"]@/lib/habits['\"]"
+          message: "Import your tested streak function: import { isDoneOn, streak, type Habit } from '@/lib/habits';"
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "streak\\(\\s*toHabit\\("
+          message: "Show each habit's streak with streak(toHabit(row), today)."
+    hints:
+      - "Always pair update with .eq('id', ...), or you'd try to update every row (RLS would still protect other users' rows)."
+      - "todayString uses the device's own date, so \"today\" matches the user's time zone."
+      - "Update the screen after saving: setHabits(habits.map(...)), like your to-do app in Level 2."
+    solution: |
+      **`src/components/habit-list.tsx`** (final)
+
+      ```tsx
+       import type { Session } from '@supabase/supabase-js';
+       import { useEffect, useState } from 'react';
+       import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+       
+       import { isDoneOn, streak, type Habit } from '@/lib/habits';
+       import { supabase } from '@/lib/supabase';
+       
+       type HabitRow = {
+         id: string;
+         name: string;
+         done_dates: string[];
+       };
+       
+       function todayString(): string {
+         const d = new Date();
+         const month = String(d.getMonth() + 1).padStart(2, '0');
+         const day = String(d.getDate()).padStart(2, '0');
+         return `${d.getFullYear()}-${month}-${day}`;
+       }
+       
+       function toHabit(row: HabitRow): Habit {
+         return { name: row.name, doneDates: row.done_dates };
+       }
+       
+       export default function HabitList({ session }: { session: Session }) {
+         const [habits, setHabits] = useState<HabitRow[]>([]);
+         const [text, setText] = useState('');
+         const [error, setError] = useState('');
+         const today = todayString();
+       
+         useEffect(() => {
+           const load = async () => {
+             const { data, error } = await supabase
+               .from('habits')
+               .select('id, name, done_dates')
+               .order('created_at');
+             if (error) {
+               setError(error.message);
+               return;
+             }
+             setHabits(data);
+           };
+           load();
+         }, []);
+       
+         const addHabit = async () => {
+           const name = text.trim();
+           if (name === '') return;
+           const { data, error } = await supabase
+             .from('habits')
+             .insert({ name: name })
+             .select('id, name, done_dates')
+             .single();
+           if (error) {
+             setError(error.message);
+             return;
+           }
+           setHabits([...habits, data]);
+           setText('');
+         };
+       
+         const toggleToday = async (row: HabitRow) => {
+           const doneDates = isDoneOn(toHabit(row), today)
+             ? row.done_dates.filter((d) => d !== today)
+             : [...row.done_dates, today];
+           const { error } = await supabase.from('habits').update({ done_dates: doneDates }).eq('id', row.id);
+           if (error) {
+             setError(error.message);
+             return;
+           }
+           setHabits(habits.map((h) => (h.id === row.id ? { ...h, done_dates: doneDates } : h)));
+         };
+       
+         const deleteHabit = async (row: HabitRow) => {
+           const { error } = await supabase.from('habits').delete().eq('id', row.id);
+           if (error) {
+             setError(error.message);
+             return;
+           }
+           setHabits(habits.filter((h) => h.id !== row.id));
+         };
+       
+         return (
+           <View style={styles.container}>
+             <View style={styles.header}>
+               <Text style={styles.email}>{session.user.email}</Text>
+               <Pressable onPress={() => supabase.auth.signOut()}>
+                 <Text style={styles.link}>Sign out</Text>
+               </Pressable>
+             </View>
+       
+             <View style={styles.inputRow}>
+               <TextInput
+                 style={styles.input}
+                 placeholder="New habit, e.g. Drink water"
+                 value={text}
+                 onChangeText={setText}
+                 onSubmitEditing={addHabit}
+               />
+               <Pressable style={styles.button} onPress={addHabit}>
+                 <Text style={styles.buttonText}>Add</Text>
+               </Pressable>
+             </View>
+       
+             {error !== '' && <Text style={styles.error}>{error}</Text>}
+             {habits.length === 0 && <Text style={styles.empty}>No habits yet. Add your first one above.</Text>}
+       
+             <ScrollView contentContainerStyle={styles.list}>
+               {habits.map((row) => {
+                 const done = isDoneOn(toHabit(row), today);
+                 const days = streak(toHabit(row), today);
+                 return (
+                   <View key={row.id} style={styles.card}>
+                     <Pressable style={styles.cardMain} onPress={() => toggleToday(row)}>
+                       <Text style={[styles.habitName, done && styles.done]}>
+                         {done ? '✓ ' : '○ '}
+                         {row.name}
+                       </Text>
+                       <Text style={styles.streak}>
+                         {days === 1 ? '1 day streak' : `${days} day streak`}
+                       </Text>
+                     </Pressable>
+                     <Pressable onPress={() => deleteHabit(row)}>
+                       <Text style={styles.delete}>Delete</Text>
+                     </Pressable>
+                   </View>
+                 );
+               })}
+             </ScrollView>
+           </View>
+         );
+       }
+       
+       const styles = StyleSheet.create({
+         container: {
+           flex: 1,
+           padding: 20,
+           gap: 12,
+         },
+         header: {
+           flexDirection: 'row',
+           justifyContent: 'space-between',
+           alignItems: 'center',
+         },
+         email: {
+           color: '#555',
+         },
+         link: {
+           color: '#1f5fd6',
+           fontWeight: 'bold',
+         },
+         inputRow: {
+           flexDirection: 'row',
+           gap: 8,
+         },
+         input: {
+           flex: 1,
+           borderWidth: 1,
+           borderColor: '#ccc',
+           borderRadius: 12,
+           paddingHorizontal: 12,
+           paddingVertical: 10,
+           fontSize: 16,
+         },
+         button: {
+           backgroundColor: '#1f5fd6',
+           borderRadius: 12,
+           paddingHorizontal: 16,
+           justifyContent: 'center',
+         },
+         buttonText: {
+           color: '#fff',
+           fontWeight: 'bold',
+         },
+         error: {
+           color: '#c0392b',
+         },
+         empty: {
+           color: '#777',
+         },
+         list: {
+           gap: 8,
+         },
+         card: {
+           flexDirection: 'row',
+           alignItems: 'center',
+           backgroundColor: '#fff',
+           borderRadius: 12,
+           padding: 16,
+           gap: 12,
+         },
+         cardMain: {
+           flex: 1,
+           gap: 4,
+         },
+         habitName: {
+           fontSize: 18,
+         },
+         done: {
+           color: '#2e7d32',
+           fontWeight: 'bold',
+         },
+         streak: {
+           color: '#777',
+         },
+         delete: {
+           color: '#c0392b',
+         },
+       });
+      ```
+    success: Your tested streak logic is running in a real app, on real data.
+    links:
+      - title: "Use Supabase with Expo React Native"
+        url: https://supabase.com/docs/guides/getting-started/quickstarts/expo-react-native
+        kind: docs
+        source: Supabase documentation
+        checked: "2026-12-20"
+
+  - id: delete-and-sign-out
+    title: Delete habits and sign out
+    task: |
+      Still in `habit-list.tsx` (see the final file in the previous step's solution):
+
+      1. Add `deleteHabit`, which deletes **one** row:
+
+         ```tsx
+         const { error } = await supabase.from('habits').delete().eq('id', row.id);
+         ```
+
+         then removes it from the screen with `filter`. Add a **Delete** button to each habit.
+      2. Add a header showing `session.user.email` and a **Sign out** button: `supabase.auth.signOut()`.
+    focus:
+      path: habit-app/src/components/habit-list.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "\\.delete\\(\\)\\s*\\.eq\\(\\s*['\"]id['\"]"
+          message: "Delete one habit with supabase.from('habits').delete().eq('id', row.id)."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "auth\\.signOut\\(\\)"
+          message: "Add a Sign out button that calls supabase.auth.signOut()."
+    hints:
+      - "When signOut runs, onAuthStateChange in index.tsx switches back to the sign-in screen by itself."
+      - "Never call .delete() without .eq(...)."
+      - "Many apps ask \"Are you sure?\" before deleting. Try adding that as a challenge."
+    solution: |
+      ```tsx
+      const deleteHabit = async (row: HabitRow) => {
+        const { error } = await supabase.from('habits').delete().eq('id', row.id);
+        if (error) {
+          setError(error.message);
+          return;
+        }
+        setHabits(habits.filter((h) => h.id !== row.id));
+      };
+      ```
+
+      The complete file is in the solution of the previous step.
+    success: A complete, secure, multi-user app.
+    links: []
+
+  - id: final-commit
+    title: Test, check, commit
+    task: |
+      Finish like a professional:
+
+      1. Run your tests: in `level-4`, `npm test`. All green?
+      2. In `habit-app`, run `git status`. Check that **`.env.local` is not in the list**.
+      3. Commit:
+
+         ```
+         git add -A
+         git commit -m "Finish my habit tracker"
+         ```
+
+      4. `git log --oneline` shows the story of your project.
+    check:
+      type: all
+      checks:
+        - type: fileContains
+          path: habit-app/.git/logs/HEAD
+          text: Finish my habit tracker
+          message: "Commit your work inside habit-app: git add -A, then git commit -m \"Finish my habit tracker\"."
+        - type: runOutput
+          path: level-4/habits.test.ts
+          expect:
+            - pattern: "(?:# |ℹ )fail 0\\b"
+              describe: "all your tests passing"
+    hints:
+      - "If .env.local appears in git status, check that .gitignore in habit-app contains .env*.local."
+      - "Commit inside habit-app (the prompt should end with habit-app), not in level-4."
+      - "If a test fails, read which one and why, and fix it before committing."
+    solution: |
+      ```
+      git add -A
+      git commit -m "Finish my habit tracker"
+      ```
+    success: You've finished Level 4! Accounts, a secure database, debugging, automated tests and Git. That's how professional developers work. Level 5 takes your app to the app stores.
+    links:
+      - title: "Pro Git book (free)"
+        url: https://git-scm.com/book/en/v2
+        kind: docs
+        source: git-scm.com
+        checked: "2026-12-20"
+
+quiz:
+  - question: Why add .eq('id', row.id) to update and delete?
+    options:
+      - So only that one habit changes
+      - It makes the request faster
+      - Supabase requires it for every request
+    answer: 0
+    explanation: Without it, the request would target every row you're allowed to change. Narrow every update and delete.
+  - question: Why import streak from your tested habits.ts instead of writing it again in the app?
+    options:
+      - The app then runs exactly the logic your tests check
+      - Imports are faster
+      - Apps can't contain functions
+    answer: 0
+    explanation: One tested copy of the logic means a fix in one place fixes the app too, and tests keep guarding it.
+
+links:
+  - title: "Row Level Security"
+    url: https://supabase.com/docs/guides/database/postgres/row-level-security
+    kind: docs
+    source: Supabase documentation
+    checked: "2026-12-20"
