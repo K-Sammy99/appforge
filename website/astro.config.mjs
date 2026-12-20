@@ -1,0 +1,34 @@
+// @ts-check
+import { defineConfig } from "astro/config";
+import starlight from "@astrojs/starlight";
+import { existsSync } from "node:fs";
+
+// One sidebar group per level that has lessons (lesson pages are generated from ../content).
+const LEVEL_TITLES = ["Setup and first win", "TypeScript basics", "Building screens", "Real apps", "Pro skills", "Ship it"];
+const levelGroups = LEVEL_TITLES.flatMap((title, n) =>
+  existsSync(new URL(`./src/content/docs/course/level-${n}`, import.meta.url))
+    ? [{ label: `Level ${n}: ${title}`, items: [{ autogenerate: { directory: `course/level-${n}` } }] }]
+    : []
+);
+
+export default defineConfig({
+  site: "https://appforge.vercel.app",
+  integrations: [
+    starlight({
+      title: "AppForge",
+      description: "A free course that teaches you to build mobile apps from scratch, inside VS Code.",
+      logo: { src: "./src/assets/logo.svg" },
+      favicon: "/favicon.svg",
+      social: [{ icon: "github", label: "GitHub", href: "https://github.com/K-Sammy99/appforge" }],
+      editLink: { baseUrl: "https://github.com/K-Sammy99/appforge/edit/main/website/" },
+      customCss: ["./src/styles/theme.css"],
+      sidebar: [
+        { label: "Start here", slug: "start-here" },
+        { label: "The course", items: [{ label: "Overview", slug: "course" }, ...levelGroups] },
+        { label: "Resources", slug: "resources" },
+        { label: "About AppForge", slug: "about" },
+        { label: "Help make AppForge", slug: "contribute" },
+      ],
+    }),
+  ],
+});

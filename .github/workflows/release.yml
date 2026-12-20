@@ -1,0 +1,35 @@
+name: Release extension
+
+# Push a tag like v0.1.0 to publish appforge.vsix as a GitHub Release.
+# The website's "Start here" page links to the latest release's appforge.vsix.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run check:all
+      - run: npm run package:extension
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: AppForge ${{ github.event.inputs.tag || github.ref_name }}
+          files: extension/appforge.vsix
+          body: |
+            Install: download **appforge.vsix** below, then in VS Code open Extensions → ⋯ → **Install from VSIX...**
+            Full guide: https://appforge.vercel.app/start-here/

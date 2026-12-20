@@ -1,0 +1,44 @@
+---
+title: Start here
+description: Install VS Code and the AppForge extension, then start your first lesson. No experience needed.
+---
+
+You need a computer (Windows, Mac or Linux) and an internet connection. A phone is useful from Level 0 onwards, for seeing your apps run, but you don't need one to start.
+
+## 1. Install VS Code
+
+VS Code is a free program for writing code. AppForge runs inside it.
+
+1. Go to the [VS Code download page](https://code.visualstudio.com/download).
+2. Click the download for your computer: **Windows**, **Mac** or **Linux**.
+3. Open the file you downloaded and follow the installer. The default options are fine.
+4. Open **Visual Studio Code**.
+
+:::tip[Prefer a video?]
+Watch [Getting started with Visual Studio Code](https://www.youtube.com/watch?v=f8_uF_IDV50) on the official VS Code YouTube channel.
+:::
+
+## 2. Install the AppForge extension
+
+An *extension* adds features to VS Code. While AppForge is in early preview, you install it from a file:
+
+1. Download **[appforge.vsix](https://github.com/K-Sammy99/appforge/releases/latest/download/appforge.vsix)**. Your browser may ask whether to keep it: choose **Keep**.
+2. In VS Code, open the **Extensions** view: click the icon made of four squares on the left edge, or press `Ctrl+Shift+X` (`Cmd+Shift+X` on a Mac).
+3. Click the **⋯** (More actions) button at the top of the Extensions view, then **Install from VSIX...**
+4. Choose the `appforge.vsix` file you downloaded.
+
+Soon you'll also be able to search for "AppForge" in the Extensions view and click **Install**.
+
+## 3. Start your first lesson
+
+1. Click the **AppForge** icon on the left edge of VS Code (a phone with `< >` on it).
+2. Click **Create my practice folder** and choose where to put it. Your **Documents** folder is a good place.
+3. VS Code reloads and opens your practice folder. The first lesson, **Meet VS Code**, appears in the AppForge panel.
+
+From here, AppForge guides you. Read each step, do it, and press **Check my work**.
+
+## Something went wrong?
+
+- **I can't find "Install from VSIX".** Make sure you're in the Extensions view, then look for the **⋯** at the top of it, not at the top of the VS Code window.
+- **The AppForge icon isn't there.** Press `Ctrl+Shift+P` (`Cmd+Shift+P` on a Mac), type **AppForge: Start Learning**, and press Enter.
+- **Something else.** [Open an issue on GitHub](https://github.com/K-Sammy99/appforge/issues) and describe what happened. Screenshots help.

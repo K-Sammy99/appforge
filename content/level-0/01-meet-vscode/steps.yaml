@@ -1,0 +1,167 @@
+# Steps for "Meet VS Code". Format: packages/lesson-schema/src/index.ts
+# Every link below was opened and checked by a person on the date in "checked".
+
+steps:
+  - id: create-file
+    title: Create your first file
+    task: |
+      In the **Explorer**, create a new file called **`hello.txt`** in your practice folder.
+
+      Hover over the practice folder's name in the Explorer and click the **New File** icon (a page with a +), type the name, and press **Enter**.
+    check:
+      type: fileExists
+      path: hello.txt
+    hints:
+      - Look at the top of the Explorer, next to your practice folder's name. Hovering there shows a few small icons.
+      - The first icon is **New File**. Click it, type `hello.txt` exactly (all lowercase), then press Enter.
+      - You can also use the menu **File → New File...**, type `hello.txt`, and choose your practice folder when VS Code asks where to save it.
+    solution: |
+      Click the **New File** icon in the Explorer, type `hello.txt`, press **Enter**. The file appears in the Explorer and opens in the editor.
+    success: You made a file! Every app you'll ever build is made of files like this one.
+    links:
+      - title: "Getting started with Visual Studio Code (video)"
+        url: https://www.youtube.com/watch?v=f8_uF_IDV50
+        kind: video
+        source: Visual Studio Code (official YouTube channel)
+        checked: "2026-12-20"
+      - title: "Learn Visual Studio Code in 7 minutes"
+        url: https://learn.microsoft.com/en-us/shows/visual-studio-code/learn-visual-studio-code-in-7min-official-beginner-tutorial
+        kind: video
+        source: Microsoft Learn
+        checked: "2026-12-20"
+
+  - id: write-name
+    title: Type in the file and save it
+    task: |
+      In `hello.txt`, type a sentence that starts with **My name is** followed by your name. For example:
+
+      ```
+      My name is Ama
+      ```
+
+      Then **save** the file with **Ctrl+S** (Windows/Linux) or **Cmd+S** (Mac).
+    focus:
+      path: hello.txt
+      line: 1
+    check:
+      type: fileMatches
+      path: hello.txt
+      pattern: "my name is\\s+\\S+"
+      flags: i
+      message: "hello.txt needs a line like \"My name is Ama\". If you typed it, make sure you saved: an unsaved file shows a dot (●) on its tab."
+    hints:
+      - Click inside `hello.txt` in the editor so you can type in it.
+      - The checker only sees saved files. Look at the tab for `hello.txt`. If it shows a dot (●), press Ctrl+S or Cmd+S.
+      - "Type exactly: My name is followed by a space and your name, then save."
+    solution: |
+      Click in the editor, type `My name is Ama` (with your own name) and press **Ctrl+S** / **Cmd+S**.
+    success: Saved! Remember the dot (●) on a tab means "not saved yet".
+    links:
+      - title: "Tutorial: Get started with Visual Studio Code"
+        url: https://code.visualstudio.com/docs/editing/getting-started/editor-tutorial
+        kind: docs
+        source: VS Code documentation
+        checked: "2026-12-20"
+
+  - id: create-folder
+    title: Make a folder with a file inside
+    task: |
+      Create a **folder** called **`notes`**, and inside it a file called **`why.md`**.
+
+      Use the **New Folder** icon in the Explorer (next to New File). Then right-click the `notes` folder, choose **New File...**, and name it `why.md`.
+    check:
+      type: all
+      checks:
+        - type: folderExists
+          path: notes
+        - type: fileExists
+          path: notes/why.md
+    hints:
+      - "There are two parts: first the folder `notes`, then the file `why.md` inside it."
+      - In the Explorer, `why.md` should appear indented *under* `notes`. If it's at the same level as `hello.txt`, it's in the wrong place. Drag it onto the `notes` folder.
+      - "A shortcut: click New File and type `notes/why.md`. VS Code creates the folder and the file in one go."
+    solution: |
+      Click **New File** in the Explorer and type `notes/why.md`, then press **Enter**. VS Code creates the `notes` folder with `why.md` inside it.
+    success: Folders keep projects organised. A real app has dozens of them.
+    links:
+      - title: "Visual Studio Code user interface"
+        url: https://code.visualstudio.com/docs/editing/getting-started/userinterface
+        kind: docs
+        source: VS Code documentation
+        checked: "2026-12-20"
+
+  - id: write-why
+    title: Say why you're here
+    task: |
+      In `notes/why.md`, write one or two sentences about **an app you would like to build** and why. There's no wrong answer. Then save.
+    focus:
+      path: notes/why.md
+      line: 1
+    check:
+      type: minLength
+      path: notes/why.md
+      chars: 40
+    hints:
+      - Open `notes/why.md` from the Explorer by clicking it.
+      - Write at least a full sentence, for example "I want to build an app that reminds my family to drink water."
+      - Don't forget to save. Look for the dot (●) on the tab.
+    solution: |
+      Open `notes/why.md`, type a sentence or two about the app you want to build, and save with **Ctrl+S** / **Cmd+S**.
+    success: Keep this idea in mind. In Level 5 you'll build and publish your own app, and this could be it.
+    links: []
+
+  - id: edit-welcome
+    title: Edit a file that already exists
+    task: |
+      Open **`welcome.md`** (it was already in your practice folder). Replace the word **`TODO`** with your answer to the question above it. Save when you're done.
+    focus:
+      path: welcome.md
+    check:
+      type: all
+      checks:
+        - type: fileContains
+          path: welcome.md
+          text: What is one app on your phone
+          message: "It looks like the question in welcome.md was deleted. Only replace the word TODO. You can press Ctrl+Z (Cmd+Z on Mac) to undo."
+        - type: fileNotContains
+          path: welcome.md
+          text: TODO
+          caseSensitive: true
+          message: "welcome.md still has the word TODO in it. Select it, type your answer instead, then save."
+    hints:
+      - Click `welcome.md` in the Explorer to open it.
+      - Double-click the word `TODO` to select it, then just start typing. Your typing replaces the selected word.
+      - Save with Ctrl+S / Cmd+S, then check again.
+    solution: |
+      Open `welcome.md`, double-click `TODO`, type the name of an app you use daily (for example `WhatsApp`), and save.
+    success: Editing existing files is most of what programmers do. You just did it.
+    links: []
+
+quiz:
+  - question: A tab in VS Code shows a dot (●) instead of an ×. What does that mean?
+    options:
+      - The file has an error
+      - The file has changes that are not saved yet
+      - The file is read-only
+    answer: 1
+    explanation: The dot means unsaved changes. Programs, including the checker, only see what's saved, so press Ctrl+S / Cmd+S.
+  - question: Which part of the name tells you what kind of file `welcome.md` is?
+    options:
+      - welcome
+      - .md, its extension
+      - The folder it's in
+    answer: 1
+    explanation: The extension, the part after the last dot, tells VS Code what kind of file it is. `.md` means Markdown.
+  - question: Are `Hello.txt` and `hello.txt` the same file name?
+    options:
+      - Yes, capital letters don't matter
+      - No, file names should be treated as exact
+    answer: 1
+    explanation: Treat file names as exact. Some computers treat them as different files, and code that works on yours may break on another.
+
+links:
+  - title: "VS Code introduction videos"
+    url: https://code.visualstudio.com/docs/introvideos/basics
+    kind: video
+    source: VS Code documentation
+    checked: "2026-12-20"

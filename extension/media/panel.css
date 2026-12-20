@@ -1,0 +1,83 @@
+/* AppForge lesson panel. Uses VS Code theme colours so it works in light,
+   dark and high-contrast themes, with AppForge gold as the accent. */
+:root {
+  --gold: #d4af37;
+  --pass: var(--vscode-testing-iconPassed, #3fb950);
+  --fail: var(--vscode-editorWarning-foreground, #d29922);
+}
+body {
+  padding: 0 14px 24px;
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  line-height: 1.55;
+}
+h1 { font-size: 1.35em; margin: 0.2em 0 0.4em; }
+h2 { font-size: 1.15em; margin: 0.2em 0 0.6em; }
+h3 { font-size: 1em; margin: 1em 0 0.4em; }
+.eyebrow { margin: 14px 0 0; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+.small { font-size: 0.88em; opacity: 0.8; }
+a { color: var(--vscode-textLink-foreground); }
+code { font-family: var(--vscode-editor-font-family); background: var(--vscode-textCodeBlock-background); padding: 1px 4px; border-radius: 3px; }
+pre { background: var(--vscode-textCodeBlock-background); padding: 8px 10px; border-radius: 4px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 8px 0; font-size: 0.92em; }
+th, td { border: 1px solid var(--vscode-panel-border); padding: 4px 8px; text-align: left; }
+blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--gold); background: var(--vscode-textBlockQuote-background); }
+
+button {
+  font: inherit;
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+button:hover:not([disabled]) { background: var(--vscode-button-secondaryHoverBackground); }
+button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+button[disabled] { opacity: 0.45; cursor: default; }
+button.primary { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+button.primary:hover:not([disabled]) { background: var(--vscode-button-hoverBackground); }
+button.big { padding: 10px 16px; width: 100%; margin: 8px 0; }
+button.link { background: none; color: var(--vscode-textLink-foreground); padding: 4px 0; }
+button.link:hover:not([disabled]) { background: none; text-decoration: underline; }
+
+.hero { padding-top: 12px; }
+.how { padding-left: 1.2em; }
+.how li { margin-bottom: 6px; }
+
+.dots { display: flex; gap: 6px; margin-bottom: 6px; }
+.dot { width: 22px; height: 6px; border-radius: 3px; background: var(--vscode-panel-border); }
+.dot.done { background: var(--pass); }
+.dot.now { background: var(--gold); }
+
+details.lesson { border: 1px solid var(--vscode-panel-border); border-radius: 6px; padding: 6px 10px; margin: 10px 0; }
+details.lesson summary { cursor: pointer; font-weight: 600; }
+.outcomes { margin-top: 8px; }
+
+.step { border-top: 1px solid var(--vscode-panel-border); margin-top: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.result { border-radius: 6px; padding: 8px 12px; margin: 10px 0; border-left: 4px solid; }
+.result p { margin: 4px 0; }
+.result.pass { border-color: var(--pass); background: color-mix(in srgb, var(--pass) 12%, transparent); }
+.result.fail { border-color: var(--fail); background: color-mix(in srgb, var(--fail) 12%, transparent); }
+.result.busy { border-color: var(--vscode-panel-border); }
+.hint, .solution { border-radius: 6px; padding: 6px 12px; margin: 8px 0; background: var(--vscode-textBlockQuote-background); border-left: 3px solid var(--gold); }
+.hint-n { display: block; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); margin-top: 4px; }
+.links ul { list-style: none; padding: 0; margin: 0; }
+.links li { margin: 6px 0; }
+.links .source { display: block; font-size: 0.85em; opacity: 0.75; }
+.kind { font-size: 0.75em; text-transform: uppercase; border: 1px solid var(--vscode-panel-border); border-radius: 3px; padding: 0 4px; margin-right: 6px; }
+.nav { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+
+.q { margin: 12px 0; }
+.q-text { font-weight: 600; }
+.option { display: block; width: 100%; text-align: left; margin: 4px 0; }
+.option.right { border-color: var(--pass); }
+.option.wrong { border-color: var(--fail); }
+.feedback { margin: 6px 0; font-size: 0.92em; }
+.feedback.pass { color: var(--pass); }
+.feedback.fail { color: var(--fail); }
+
+footer { margin-top: 24px; border-top: 1px solid var(--vscode-panel-border); padding-top: 8px; }

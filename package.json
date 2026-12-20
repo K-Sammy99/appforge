@@ -1,0 +1,33 @@
+{
+  "name": "appforge-monorepo",
+  "private": true,
+  "description": "AppForge: a free course that teaches mobile app development from scratch, inside VS Code.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "extension",
+    "website"
+  ],
+  "scripts": {
+    "build:content": "tsx scripts/build-content.ts",
+    "validate": "tsx scripts/build-content.ts --check",
+    "test": "node --import tsx --test packages/*/test/*.test.ts scripts/test/*.test.ts",
+    "typecheck": "tsc -p packages/lesson-schema && tsc -p packages/checker && tsc -p scripts && tsc -p extension",
+    "build:extension": "npm run build:content && npm run build --workspace extension",
+    "package:extension": "npm run build:extension && npm run package --workspace extension",
+    "build:website": "npm run build:content && npm run build --workspace website",
+    "check:all": "npm run validate && npm test && npm run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "yaml": "^2.6.0",
+    "marked": "^15.0.0",
+    "@appforge/lesson-schema": "0.1.0",
+    "@appforge/checker": "0.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

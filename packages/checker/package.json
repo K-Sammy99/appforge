@@ -1,0 +1,13 @@
+{
+  "name": "@appforge/checker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runs AppForge lesson checks against a learner's practice folder.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@appforge/lesson-schema": "0.1.0"
+  }
+}

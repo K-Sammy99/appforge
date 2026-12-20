@@ -1,0 +1,153 @@
+import { z } from "zod";
+
+/**
+ * The lesson format. Every lesson in content/ has:
+ *   lesson.md   - the explanation (Markdown, with a small YAML header)
+ *   steps.yaml  - the hands-on steps, hints, checks and "still stuck?" links
+ *   starter/    - files copied into the learner's practice folder (optional)
+ *
+ * Checks are declarative rules, not scripts. That keeps them safe (the
+ * extension never runs code from a lesson) and easy for anyone to write.
+ */
+
+/** A path inside the learner's practice folder, e.g. "notes/why.md". No "..", no absolute paths. */
+const RelativePath = z
+  .string()
+  .min(1)
+  .refine((p) => !p.startsWith("/") && !/^[a-zA-Z]:/.test(p) && !p.split(/[\\/]/).includes(".."), {
+    message: "Paths must stay inside the practice folder (no '..' and no absolute paths)",
+  });
+
+const base = { message: z.string().optional() };
+
+export type Check =
+  | { type: "fileExists"; path: string; message?: string }
+  | { type: "folderExists"; path: string; message?: string }
+  | { type: "fileContains"; path: string; text: string; caseSensitive?: boolean; message?: string }
+  | { type: "fileNotContains"; path: string; text: string; caseSensitive?: boolean; message?: string }
+  | { type: "fileMatches"; path: string; pattern: string; flags?: string; message?: string }
+  | { type: "minLength"; path: string; chars: number; message?: string }
+  | { type: "all"; checks: Check[]; message?: string };
+
+export const CheckSchema: z.ZodType<Check> = z.lazy(() =>
+  z.discriminatedUnion("type", [
+    z.object({ type: z.literal("fileExists"), path: RelativePath, ...base }),
+    z.object({ type: z.literal("folderExists"), path: RelativePath, ...base }),
+    z.object({
+      type: z.literal("fileContains"),
+      path: RelativePath,
+      text: z.string().min(1),
+      caseSensitive: z.boolean().optional(),
+      ...base,
+    }),
+    z.object({
+      type: z.literal("fileNotContains"),
+      path: RelativePath,
+      text: z.string().min(1),
+      caseSensitive: z.boolean().optional(),
+      ...base,
+    }),
+    z.object({
+      type: z.literal("fileMatches"),
+      path: RelativePath,
+      pattern: z.string().min(1).refine(isValidRegex, { message: "Not a valid regular expression" }),
+      flags: z.string().regex(/^[imsu]*$/).optional(),
+      ...base,
+    }),
+    z.object({ type: z.literal("minLength"), path: RelativePath, chars: z.number().int().positive(), ...base }),
+    z.object({ type: z.literal("all"), checks: z.array(CheckSchema).min(1), ...base }),
+  ]) as z.ZodType<Check>
+);
+
+function isValidRegex(p: string): boolean {
+  try {
+    new RegExp(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** A "Still stuck?" resource. Every link must record when a person last checked it. */
+export const LinkSchema = z.object({
+  title: z.string().min(1),
+  url: z.string().url().startsWith("https://"),
+  kind: z.enum(["video", "docs", "article", "course"]),
+  source: z.string().min(1),
+  checked: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
+});
+export type Link = z.infer<typeof LinkSchema>;
+
+export const StepSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/, "Use lowercase letters, numbers and dashes"),
+  title: z.string().min(1),
+  /** What the learner should do, in Markdown. */
+  task: z.string().min(1),
+  /** File to open (and create if missing is NOT done for them) when the step starts. */
+  focus: z
+    .object({ path: RelativePath, line: z.number().int().positive().optional() })
+    .optional(),
+  check: CheckSchema,
+  /** Shown one at a time, from a gentle nudge to almost the answer. */
+  hints: z.array(z.string().min(1)).min(1),
+  /** The full answer, shown only after all hints. Markdown. */
+  solution: z.string().min(1),
+  /** Shown when the check passes. */
+  success: z.string().min(1),
+  links: z.array(LinkSchema).default([]),
+});
+export type Step = z.infer<typeof StepSchema>;
+
+export const QuizQuestionSchema = z
+  .object({
+    question: z.string().min(1),
+    options: z.array(z.string().min(1)).min(2).max(5),
+    answer: z.number().int().nonnegative(),
+    explanation: z.string().min(1),
+  })
+  .refine((q) => q.answer < q.options.length, { message: "answer must be the index of one of the options" });
+export type QuizQuestion = z.infer<typeof QuizQuestionSchema>;
+
+/** The YAML header at the top of lesson.md. */
+export const LessonMetaSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string().min(1),
+  level: z.number().int().min(0).max(5),
+  order: z.number().int().positive(),
+  summary: z.string().min(1),
+  minutes: z.number().int().positive(),
+  outcomes: z.array(z.string().min(1)).min(1),
+});
+
+export const StepsFileSchema = z.object({
+  steps: z.array(StepSchema).min(1),
+  quiz: z.array(QuizQuestionSchema).default([]),
+  links: z.array(LinkSchema).default([]),
+});
+
+export const LessonSchema = LessonMetaSchema.extend({
+  /** Lesson explanation as Markdown (without the YAML header). */
+  body: z.string().min(1),
+  steps: z.array(StepSchema).min(1),
+  quiz: z.array(QuizQuestionSchema),
+  /** Lesson-wide "learn more" links. */
+  links: z.array(LinkSchema),
+  /** Starter files: path -> text content. */
+  starter: z.record(z.string(), z.string()),
+});
+export type Lesson = z.infer<typeof LessonSchema>;
+
+export const LEVELS: Record<number, { title: string; project: string }> = {
+  0: { title: "Setup and first win", project: "Change and run your first app" },
+  1: { title: "TypeScript basics", project: "Tip calculator" },
+  2: { title: "Building screens", project: "To-do app" },
+  3: { title: "Real apps", project: "Weather or expense app" },
+  4: { title: "Pro skills", project: "Habit tracker with accounts" },
+  5: { title: "Ship it", project: "Your own app, published" },
+};
+
+/** Collects every path a check reads, so tools can tell which files a step is about. */
+export function checkPaths(check: Check): string[] {
+  if (check.type === "all") return check.checks.flatMap(checkPaths);
+  return [check.path];
+}
