@@ -4,3 +4,5 @@ dist/
 *.vsix
 .DS_Store
 .vercel
+# Lesson solutions use a tiny node_modules placeholder to stand for "packages installed".
+!content/**/solution/**/node_modules/
