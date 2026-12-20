@@ -1,0 +1,148 @@
+steps:
+  - id: create
+    title: Create the project
+    task: |
+      In a terminal **at your practice folder** (not inside another app), create a new app called `todo-app`:
+
+      ```
+      npx create-expo-app@latest todo-app --template blank-typescript
+      ```
+
+      Wait for it to finish.
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/package.json
+          pattern: "\"expo\"\\s*:"
+          message: "I can't find todo-app/package.json yet. Run the command from your practice folder and wait for it to finish."
+        - type: folderExists
+          path: todo-app/node_modules
+          message: "todo-app was created, but its packages are still downloading. Wait for the prompt to come back, then check again."
+    hints:
+      - "If your prompt ends with my-first-app or level-1, run cd .. first."
+      - "It's the same command as in Level 0, Lesson 4, with todo-app instead of my-first-app."
+      - "Answer y if it asks Ok to proceed."
+    solution: |
+      ```
+      npx create-expo-app@latest todo-app --template blank-typescript
+      ```
+    success: New project, created by you.
+    links:
+      - title: "create-expo-app"
+        url: https://docs.expo.dev/more/create-expo/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: web
+    title: Add web support
+    task: |
+      Go into the new folder and add the three web packages, just like before:
+
+      ```
+      cd todo-app
+      npx expo install react-dom react-native-web @expo/metro-runtime
+      ```
+
+      Then click **▶ Run my app**, choose **todo-app**, and press **w**.
+    check:
+      type: fileMatches
+      path: todo-app/package.json
+      pattern: "\"react-native-web\"\\s*:"
+      message: "todo-app/package.json doesn't list react-native-web yet. Run cd todo-app, then the npx expo install command."
+    hints:
+      - "The prompt must end with todo-app before you install."
+      - "If your my-first-app is still running in another terminal, stop it first with Ctrl+C."
+      - "It's the same install command as Level 0, Lesson 4."
+    solution: |
+      ```
+      cd todo-app
+      npx expo install react-dom react-native-web @expo/metro-runtime
+      ```
+    success: Your to-do app runs in the browser. Keep it open while you work.
+    links:
+      - title: "Develop websites with Expo"
+        url: https://docs.expo.dev/workflow/web/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: title
+    title: Give it a title
+    task: |
+      Open **`todo-app/App.tsx`**. Replace the starter `<Text>` with your app's title, and give it a `title` style:
+
+      ```tsx
+      <Text style={styles.title}>My To-Dos</Text>
+      ```
+
+      Then add the style inside `StyleSheet.create({ ... })`, after `container`:
+
+      ```tsx
+      title: {
+        fontSize: 32,
+        fontWeight: 'bold',
+      },
+      ```
+
+      Save and look at your browser.
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileNotContains
+          path: todo-app/App.tsx
+          text: Open up App.tsx
+          message: "App.tsx still has the starter sentence. Replace that whole <Text> line with <Text style={styles.title}>My To-Dos</Text>."
+        - type: fileContains
+          path: todo-app/App.tsx
+          text: My To-Dos
+          message: "Put the title My To-Dos between <Text style={styles.title}> and </Text>."
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "title:\\s*\\{[^}]*fontSize:\\s*\\d+"
+          message: "Add the title style with a fontSize inside StyleSheet.create, after container's },"
+    hints:
+      - "You did almost the same thing in Level 0, Lesson 5."
+      - "The style goes inside StyleSheet.create({ ... }), after the }, that closes container."
+      - "If the screen goes red, compare your brackets and commas with the example."
+    solution: |
+      ```tsx
+      <Text style={styles.title}>My To-Dos</Text>
+      ```
+
+      and in the styles:
+
+      ```tsx
+      title: {
+        fontSize: 32,
+        fontWeight: 'bold',
+      },
+      ```
+    success: Your app has a name. Next you'll lay out the screen properly.
+    links: []
+
+quiz:
+  - question: Which folder should your terminal be in when you run create-expo-app?
+    options:
+      - Inside my-first-app
+      - Your practice folder
+      - Any folder at all
+    answer: 1
+    explanation: Creating an app inside another app causes confusion. Start from your practice folder so todo-app sits next to my-first-app.
+  - question: Why add react-native-web?
+    options:
+      - So the app can run in a web browser
+      - To make the app faster on phones
+      - It's needed to publish to app stores
+    answer: 0
+    explanation: react-native-web lets the same React Native code run in a browser, the preview that works on every computer.
+
+links:
+  - title: "React Fundamentals"
+    url: https://reactnative.dev/docs/intro-react
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-20"

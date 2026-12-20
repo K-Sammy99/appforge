@@ -1,0 +1,227 @@
+steps:
+  - id: use-state
+    title: Keep the tasks in state
+    task: |
+      In `todo-app/App.tsx`:
+
+      1. Add this import under the others:
+
+         ```tsx
+         import { useState } from 'react';
+         ```
+
+      2. As the **first line inside** `export default function App() {`, add:
+
+         ```tsx
+         const [tasks, setTasks] = useState<Task[]>(startingTasks);
+         ```
+
+      3. Change your map to use `tasks` instead of `startingTasks`: `{tasks.map((task) => ( ... ))}`
+
+      Nothing looks different yet, but the list can now change.
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "import \\{[^}]*useState[^}]*\\} from ['\"]react['\"]"
+          message: "Import useState at the top: import { useState } from 'react';"
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "\\[\\s*tasks\\s*,\\s*setTasks\\s*\\]\\s*=\\s*useState<Task\\[\\]>\\("
+          message: "Inside App, add: const [tasks, setTasks] = useState<Task[]>(startingTasks);"
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "\\btasks\\.map\\("
+          message: "Draw the list from the state: change startingTasks.map to tasks.map."
+    hints:
+      - "useState must be inside the App function (after its opening {), not above it."
+      - "<Task[]> tells TypeScript the state is a list of tasks."
+      - "Import from 'react', not from 'react-native'."
+    solution: |
+      ```tsx
+      import { useState } from 'react';
+      ```
+
+      ```tsx
+      export default function App() {
+        const [tasks, setTasks] = useState<Task[]>(startingTasks);
+      ```
+
+      and `{tasks.map((task) => ( ... ))}`.
+    success: Your list lives in state. Now let's change it.
+    links:
+      - title: "React Fundamentals: state"
+        url: https://reactnative.dev/docs/intro-react
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+  - id: add-button
+    title: Add a task with a button
+    task: |
+      1. Add `Pressable` to the `react-native` import at the top.
+      2. Under your `useState` line, write a function that adds a task:
+
+         ```tsx
+         const addTask = () => {
+           setTasks([...tasks, { id: String(Date.now()), title: 'New task', done: false }]);
+         };
+         ```
+
+         `String(Date.now())` makes a different id every time, from the current time.
+      3. Under the header, add a button:
+
+         ```tsx
+         <Pressable style={styles.button} onPress={addTask}>
+           <Text style={styles.buttonText}>Add</Text>
+         </Pressable>
+         ```
+
+      4. Add styles: `button: { backgroundColor: '#1f5fd6', borderRadius: 12, padding: 12, marginBottom: 16 },` and `buttonText: { color: '#fff', fontWeight: 'bold' },`
+
+      Save, then click **Add** a few times.
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "setTasks\\(\\s*\\[\\s*\\.\\.\\.tasks"
+          message: "In addTask, call setTasks with a new list: setTasks([...tasks, { ... }]);"
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "<Pressable[^>]*onPress=\\{addTask\\}"
+          message: "Add a <Pressable onPress={addTask}> button with <Text>Add</Text> inside."
+    hints:
+      - "If you see \"Pressable is not defined\", add it to the list in import { ... } from 'react-native'."
+      - "onPress={addTask}, not onPress={addTask()}. With brackets it would run immediately, on every redraw."
+      - "...tasks copies all the old tasks into the new list, then the new task is added at the end."
+    solution: |
+      ```tsx
+      const addTask = () => {
+        setTasks([...tasks, { id: String(Date.now()), title: 'New task', done: false }]);
+      };
+      ```
+
+      ```tsx
+      <Pressable style={styles.button} onPress={addTask}>
+        <Text style={styles.buttonText}>Add</Text>
+      </Pressable>
+      ```
+    success: Tap, and the app changes. That's interactivity.
+    links:
+      - title: "Pressable"
+        url: https://reactnative.dev/docs/pressable
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+  - id: toggle
+    title: Tap a task to tick it off
+    task: |
+      **In `TaskItem.tsx`**, accept two more props and use them:
+
+      ```tsx
+      type Props = {
+        title: string;
+        done?: boolean;
+        onPress?: () => void;
+      };
+
+      export default function TaskItem({ title, done = false, onPress }: Props) {
+        return (
+          <Pressable style={styles.row} onPress={onPress}>
+            <Text style={[styles.text, done && styles.done]}>
+              {done ? '✓ ' : '○ '}
+              {title}
+            </Text>
+          </Pressable>
+        );
+      }
+      ```
+
+      and add a style: `done: { textDecorationLine: 'line-through', color: '#888' },`
+
+      **In `App.tsx`**, add a function under `addTask`:
+
+      ```tsx
+      const toggleTask = (id: string) => {
+        setTasks(tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+      };
+      ```
+
+      and pass the new props: `<TaskItem key={task.id} title={task.title} done={task.done} onPress={() => toggleTask(task.id)} />`
+    focus:
+      path: todo-app/components/TaskItem.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/components/TaskItem.tsx
+          pattern: "textDecorationLine:\\s*['\"]line-through['\"]"
+          message: "Add a done style with textDecorationLine: 'line-through' in TaskItem.tsx."
+        - type: fileMatches
+          path: todo-app/components/TaskItem.tsx
+          pattern: "onPress\\??\\s*:\\s*\\(\\)\\s*=>\\s*void"
+          message: "Add onPress?: () => void; to TaskItem's Props."
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "onPress=\\{\\s*\\(\\)\\s*=>\\s*toggleTask\\("
+          message: "In App.tsx, pass onPress={() => toggleTask(task.id)} to each TaskItem."
+    hints:
+      - "The ? in done?: and onPress?: means these props are optional."
+      - "{ ...t, done: !t.done } copies the task and flips done. ! means \"not\", so true becomes false and false becomes true."
+      - "() => toggleTask(task.id) makes a little function for each row that remembers which task it belongs to."
+    solution: |
+      Use the `TaskItem.tsx` code from the task, then in `App.tsx`:
+
+      ```tsx
+      const toggleTask = (id: string) => {
+        setTasks(tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+      };
+      ```
+
+      ```tsx
+      <TaskItem key={task.id} title={task.title} done={task.done} onPress={() => toggleTask(task.id)} />
+      ```
+    success: Tap a task and it's crossed off; tap again to undo it. Your app has real behaviour.
+    links:
+      - title: "React Fundamentals: state"
+        url: https://reactnative.dev/docs/intro-react
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: Why call setTasks instead of changing tasks directly?
+    options:
+      - setTasks is faster to type
+      - Calling setTasks tells React to redraw the screen with the new value
+      - You can't change arrays at all
+    answer: 1
+    explanation: React only knows to update the screen when you set state through its setter function.
+  - question: What's the difference between onPress={addTask} and onPress={addTask()}?
+    options:
+      - None
+      - The first hands over the function for later; the second runs it straight away
+      - The second is the correct one
+    answer: 1
+    explanation: Without brackets you pass the function itself. With brackets you'd call it immediately, every time the screen draws.
+  - question: What does [...tasks, newTask] make?
+    options:
+      - A new list with all the old tasks plus the new one
+      - An error
+      - A list with only the new task
+    answer: 0
+    explanation: The spread ... copies every old item into the new array, and newTask is added at the end.
+
+links:
+  - title: "React Fundamentals"
+    url: https://reactnative.dev/docs/intro-react
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-20"

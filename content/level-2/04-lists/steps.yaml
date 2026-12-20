@@ -1,0 +1,132 @@
+steps:
+  - id: data
+    title: Describe your tasks as data
+    task: |
+      In `todo-app/App.tsx`, **above** `export default function App`, add a type and an array:
+
+      ```tsx
+      type Task = { id: string; title: string; done: boolean };
+
+      const startingTasks: Task[] = [
+        { id: '1', title: 'Buy milk', done: false },
+        { id: '2', title: 'Finish AppForge Level 2', done: false },
+        { id: '3', title: 'Call Grandma', done: true },
+      ];
+      ```
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "type\\s+Task\\s*=\\s*\\{"
+          message: "Add the Task type above the App function: type Task = { id: string; title: string; done: boolean };"
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "startingTasks\\s*:\\s*Task\\[\\]"
+          message: "Create const startingTasks: Task[] = [ ... ]; with your tasks as objects."
+    hints:
+      - "Put both above the line export default function App(), after the imports."
+      - "Each task is an object in curly brackets, and the tasks are separated by commas."
+      - "If VS Code underlines a task in red, it's missing an id, title or done, or one has the wrong type."
+    solution: |
+      ```tsx
+      type Task = { id: string; title: string; done: boolean };
+
+      const startingTasks: Task[] = [
+        { id: '1', title: 'Buy milk', done: false },
+        { id: '2', title: 'Finish AppForge Level 2', done: false },
+        { id: '3', title: 'Call Grandma', done: true },
+      ];
+      ```
+    success: Your tasks are data now, ready to be drawn.
+    links: []
+
+  - id: map
+    title: Draw the list with map
+    task: |
+      Replace your three hand-written `<TaskItem ... />` lines with one `map` (keep the `<View style={styles.list}>` around it):
+
+      ```tsx
+      {startingTasks.map((task) => (
+        <TaskItem key={task.id} title={task.title} />
+      ))}
+      ```
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "\\w+\\.map\\(\\s*\\(?\\s*\\w+\\s*\\)?\\s*=>"
+          message: "Draw the tasks with map, like {startingTasks.map((task) => ( ... ))}."
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "<TaskItem[^>]*key=\\{"
+          message: "Give each TaskItem a key: <TaskItem key={task.id} title={task.title} />."
+    hints:
+      - "The whole map goes inside curly brackets { } because it's code inside JSX."
+      - "Count the brackets at the end: )) closes the arrow function's result and map's call, then } closes the code block."
+      - "title={task.title} passes each task's title as the prop."
+    solution: |
+      ```tsx
+      <View style={styles.list}>
+        {startingTasks.map((task) => (
+          <TaskItem key={task.id} title={task.title} />
+        ))}
+      </View>
+      ```
+    success: The screen is drawn from data. Watch what happens when the data changes.
+    links:
+      - title: "Using List Views"
+        url: https://reactnative.dev/docs/using-a-listview
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+  - id: add-data
+    title: Change the data, not the screen
+    task: |
+      Add a **fourth** task to the `startingTasks` array, with id `'4'`, any title, and `done: false`. Save and look: a new row appears, and you didn't touch the screen code at all.
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: fileMatches
+      path: todo-app/App.tsx
+      pattern: "(id:\\s*['\"][^'\"]+['\"][\\s\\S]*?){4}"
+      message: "startingTasks needs four tasks, each with its own id in quotes, like { id: '4', title: 'Drink water', done: false }."
+    hints:
+      - "Copy one of the task lines, paste it below the last one, and change its id and title."
+      - "Put a comma between tasks."
+      - "Every id must be different, because React uses them as keys."
+    solution: |
+      ```tsx
+      { id: '4', title: 'Drink water', done: false },
+      ```
+    success: That's the big idea of app screens. Data in, screen out.
+    links: []
+
+quiz:
+  - question: What does .map do here?
+    options:
+      - Shows a map of the world
+      - Turns each item in the array into a component
+      - Sorts the tasks
+    answer: 1
+    explanation: map creates a new list by transforming every item. Here each task becomes a TaskItem.
+  - question: What makes a good key?
+    options:
+      - Something that's different for every item, like an id
+      - The same word for every item
+      - The item's position, always
+    answer: 0
+    explanation: Keys must be unique in the list so React can tell rows apart when the list changes.
+
+links:
+  - title: "Using List Views"
+    url: https://reactnative.dev/docs/using-a-listview
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-20"

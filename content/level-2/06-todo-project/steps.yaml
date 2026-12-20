@@ -1,0 +1,199 @@
+steps:
+  - id: text-input
+    title: A box to type in
+    task: |
+      In `todo-app/App.tsx`:
+
+      1. Add `TextInput` to the `react-native` import.
+      2. Add a second piece of state, under `tasks`: `const [text, setText] = useState('');`
+      3. Put the input and your Add button **side by side** in a row, replacing the old button:
+
+         ```tsx
+         <View style={styles.inputRow}>
+           <TextInput
+             style={styles.input}
+             placeholder="Add a task"
+             value={text}
+             onChangeText={setText}
+           />
+           <Pressable style={styles.button} onPress={addTask}>
+             <Text style={styles.buttonText}>Add</Text>
+           </Pressable>
+         </View>
+         ```
+
+      4. Add the styles: `inputRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },` and `input: { flex: 1, backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 12, fontSize: 16 },`. In `button`, swap `marginBottom: 16` for `justifyContent: 'center'`.
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "\\[\\s*text\\s*,\\s*setText\\s*\\]\\s*=\\s*useState"
+          message: "Add text state: const [text, setText] = useState('');"
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "<TextInput[\\s\\S]*?value=\\{text\\}"
+          message: "Show the state in the box: <TextInput value={text} ... />"
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "<TextInput[\\s\\S]*?onChangeText=\\{setText\\}"
+          message: "Update the state as people type: onChangeText={setText}"
+    hints:
+      - "flex: 1 on the input makes it take all the space the button doesn't need."
+      - "If typing does nothing, check onChangeText={setText}: without it, value={text} never changes."
+      - "TextInput comes from 'react-native', like View and Text."
+    solution: |
+      ```tsx
+      const [text, setText] = useState('');
+      ```
+
+      ```tsx
+      <View style={styles.inputRow}>
+        <TextInput style={styles.input} placeholder="Add a task" value={text} onChangeText={setText} />
+        <Pressable style={styles.button} onPress={addTask}>
+          <Text style={styles.buttonText}>Add</Text>
+        </Pressable>
+      </View>
+      ```
+    success: You can type in your app. Next, make the Add button use what you typed.
+    links:
+      - title: "Handling Text Input"
+        url: https://reactnative.dev/docs/handling-text-input
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+  - id: add-typed
+    title: Add what was typed
+    task: |
+      Change `addTask` so it uses the typed text, ignores blank input, and clears the box afterwards:
+
+      ```tsx
+      const addTask = () => {
+        const title = text.trim();
+        if (title === '') return;
+        setTasks([...tasks, { id: String(Date.now()), title: title, done: false }]);
+        setText('');
+      };
+      ```
+
+      Bonus: add `onSubmitEditing={addTask}` to the TextInput, so pressing Enter adds the task too.
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "text\\.trim\\(\\)"
+          message: "Use text.trim() to remove spaces from both ends of what was typed."
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "if\\s*\\(\\s*\\w+\\s*===\\s*['\"]{2}\\s*\\)\\s*return"
+          message: "Ignore blank tasks: if (title === '') return;"
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "setText\\(\\s*['\"]{2}\\s*\\)"
+          message: "Clear the box after adding: setText('');"
+    hints:
+      - "return on its own stops the function early, so nothing is added."
+      - "title: title puts the typed text in the new task, instead of 'New task'."
+      - "Try it: press Add with an empty box (nothing happens), then type a task and press Add."
+    solution: |
+      ```tsx
+      const addTask = () => {
+        const title = text.trim();
+        if (title === '') return;
+        setTasks([...tasks, { id: String(Date.now()), title: title, done: false }]);
+        setText('');
+      };
+      ```
+    success: Your app does what a to-do app should. Add a few real tasks.
+    links: []
+
+  - id: counter
+    title: A live "left" counter
+    task: |
+      Replace the fixed `3 left` in your header with a real count. Under your functions, add:
+
+      ```tsx
+      const left = tasks.filter((t) => !t.done).length;
+      ```
+
+      and change the counter to:
+
+      ```tsx
+      <Text style={styles.count}>{left} left</Text>
+      ```
+
+      Tick some tasks off and watch the number change.
+
+      Finally, so a long list can scroll, change the `<View style={styles.list}>` around your tasks to `<ScrollView contentContainerStyle={styles.list}>` (and its closing tag to `</ScrollView>`), and add `ScrollView` to the `react-native` import.
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "tasks\\.filter\\("
+          message: "Work out the count: const left = tasks.filter((t) => !t.done).length;"
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "\\{\\s*left\\s*\\}\\s*left"
+          message: "Show the count in the header: <Text style={styles.count}>{left} left</Text>"
+        - type: fileNotContains
+          path: todo-app/App.tsx
+          text: ">3 left<"
+          message: "The header still says 3 left. Replace it with {left} left."
+    hints:
+      - "filter keeps only the tasks where !t.done is true, which means the ones not done yet."
+      - ".length counts how many there are."
+      - "{left} in curly brackets shows the number; the word left after it is plain text."
+    solution: |
+      ```tsx
+      const left = tasks.filter((t) => !t.done).length;
+      ```
+
+      ```tsx
+      <Text style={styles.count}>{left} left</Text>
+      ```
+    success: You've finished Level 2 and built a real, working to-do app! You can lay out screens, make components, draw lists from data, and react to taps and typing.
+    links:
+      - title: "Using List Views"
+        url: https://reactnative.dev/docs/using-a-listview
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: What makes a TextInput "controlled"?
+    options:
+      - Its value comes from state, and typing updates that state
+      - It has a border
+      - It only accepts numbers
+    answer: 0
+    explanation: value={text} plus onChangeText={setText} keeps the box and the state in step.
+  - question: Why work out left from tasks instead of storing it in its own state?
+    options:
+      - So it can never get out of step with the tasks
+      - Because numbers can't be stored in state
+      - It's slower, but looks nicer
+    answer: 0
+    explanation: Anything you can work out from existing state should be worked out, not stored twice, so the two can never disagree.
+  - question: What does text.trim() do?
+    options:
+      - Removes spaces from the start and end of the text
+      - Deletes the text
+      - Makes it shorter than 10 characters
+    answer: 0
+    explanation: trim() removes surrounding spaces, so "   " becomes "", which you can then ignore.
+
+links:
+  - title: "Handling Text Input"
+    url: https://reactnative.dev/docs/handling-text-input
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-20"

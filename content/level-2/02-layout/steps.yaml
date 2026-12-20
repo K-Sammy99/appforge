@@ -1,0 +1,144 @@
+steps:
+  - id: container
+    title: Make room at the top
+    task: |
+      The starter centres everything in the middle of the screen. A to-do list should start at the top. In `todo-app/App.tsx`, change the **container** style to:
+
+      ```tsx
+      container: {
+        flex: 1,
+        backgroundColor: '#f2f4f8',
+        paddingTop: 60,
+        paddingHorizontal: 20,
+      },
+      ```
+
+      (Remove `alignItems` and `justifyContent` from container.) Save: your title moves to the top left.
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "container:\\s*\\{[^}]*paddingTop:\\s*\\d+"
+          message: "Add paddingTop: 60 inside the container style."
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "container:\\s*\\{(?:(?!justifyContent)[^}])*\\}"
+          message: "Remove justifyContent from the container style, so things start at the top instead of the middle."
+    hints:
+      - "Scroll down to const styles = StyleSheet.create and find container."
+      - "Delete the alignItems and justifyContent lines inside container, then add the padding lines."
+      - "paddingTop leaves space for the phone's clock and camera at the top of the screen."
+    solution: |
+      ```tsx
+      container: {
+        flex: 1,
+        backgroundColor: '#f2f4f8',
+        paddingTop: 60,
+        paddingHorizontal: 20,
+      },
+      ```
+    success: Content now starts at the top, with breathing room at the edges.
+    links:
+      - title: "Layout with Flexbox"
+        url: https://reactnative.dev/docs/flexbox
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+  - id: header-row
+    title: Build a header row
+    task: |
+      Put the title and a counter **side by side**. Wrap your title in a new `<View>` and add a counter next to it:
+
+      ```tsx
+      <View style={styles.header}>
+        <Text style={styles.title}>My To-Dos</Text>
+        <Text style={styles.count}>3 left</Text>
+      </View>
+      ```
+
+      Add the two new styles:
+
+      ```tsx
+      header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 16,
+      },
+      count: {
+        fontSize: 16,
+        color: '#555',
+      },
+      ```
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileContains
+          path: todo-app/App.tsx
+          text: "style={styles.header}"
+          caseSensitive: true
+          message: "Wrap the title and counter in <View style={styles.header}> ... </View>."
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "header:\\s*\\{[^}]*flexDirection:\\s*['\"]row['\"]"
+          message: "The header style needs flexDirection: 'row' so its contents sit side by side."
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "header:\\s*\\{[^}]*justifyContent:\\s*['\"]space-between['\"]"
+          message: "Add justifyContent: 'space-between' to the header style, to push the title left and the counter right."
+    hints:
+      - "The new <View style={styles.header}> goes inside the container <View>, around your title."
+      - "Without flexDirection: 'row' the counter appears under the title, because the default is a column."
+      - "Try changing space-between to center or flex-start and watch the browser, then change it back."
+    solution: |
+      ```tsx
+      <View style={styles.header}>
+        <Text style={styles.title}>My To-Dos</Text>
+        <Text style={styles.count}>3 left</Text>
+      </View>
+      ```
+
+      with the `header` and `count` styles from the task.
+    success: A real app header. Rows inside columns inside rows is how every screen is built.
+    links:
+      - title: "Layout with Flexbox"
+        url: https://reactnative.dev/docs/flexbox
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: In React Native, which way do items inside a View go by default?
+    options:
+      - Side by side (row)
+      - Top to bottom (column)
+      - Randomly
+    answer: 1
+    explanation: The default flexDirection is column. Use flexDirection row to put things side by side.
+  - question: What's the difference between padding and margin?
+    options:
+      - Padding is space inside a box; margin is space outside it
+      - They're the same
+      - Margin only works on text
+    answer: 0
+    explanation: Padding pushes a box's contents in from its edges. Margin pushes other boxes away.
+  - question: Which style puts a title at the left and a counter at the right of a row?
+    options:
+      - "justifyContent: 'space-between'"
+      - "alignItems: 'stretch'"
+      - "flex: 1"
+    answer: 0
+    explanation: space-between places the first item at the start, the last at the end, and spreads any others between.
+
+links:
+  - title: "Layout with Flexbox"
+    url: https://reactnative.dev/docs/flexbox
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-20"

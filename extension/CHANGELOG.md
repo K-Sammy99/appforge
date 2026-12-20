@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0
+- Level 2, Building screens: A new app, Layout with Flexbox, Your own components, Lists from data, State and buttons, and the to-do app project.
+
 ## 0.3.0
 - Level 1, TypeScript basics: Values and variables, Types, Making decisions, Functions, Lists and objects, and the Tip calculator project.
 - Checks can now run the learner's own .ts/.js file with Node.js and compare what it printed (no shell, 10-second limit, practice folder only).

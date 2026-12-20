@@ -1,0 +1,189 @@
+steps:
+  - id: create-component
+    title: Create the TaskItem file
+    task: |
+      Inside `todo-app`, make a folder called **`components`**, and in it a file called **`TaskItem.tsx`** with:
+
+      ```tsx
+      import { Pressable, StyleSheet, Text } from 'react-native';
+
+      type Props = {
+        title: string;
+      };
+
+      export default function TaskItem({ title }: Props) {
+        return (
+          <Pressable style={styles.row}>
+            <Text style={styles.text}>{title}</Text>
+          </Pressable>
+        );
+      }
+
+      const styles = StyleSheet.create({
+        row: {
+          flexDirection: 'row',
+          backgroundColor: '#fff',
+          padding: 16,
+        },
+        text: {
+          fontSize: 18,
+        },
+      });
+      ```
+
+      `Pressable` is a box that can be tapped. You'll use that in Lesson 5.
+    check:
+      type: all
+      checks:
+        - type: fileExists
+          path: todo-app/components/TaskItem.tsx
+          message: "I can't find todo-app/components/TaskItem.tsx. The components folder goes inside todo-app, and the file name needs a capital T and I."
+        - type: fileMatches
+          path: todo-app/components/TaskItem.tsx
+          pattern: "export default function TaskItem\\s*\\("
+          message: "TaskItem.tsx needs export default function TaskItem(...) so other files can use it."
+        - type: fileMatches
+          path: todo-app/components/TaskItem.tsx
+          pattern: "title\\??\\s*:\\s*string"
+          message: "Describe the props with a type, including title: string."
+    hints:
+      - "In the Explorer, right-click todo-app → New Folder → components. Then right-click components → New File → TaskItem.tsx."
+      - "Shortcut: click New File and type todo-app/components/TaskItem.tsx to make both at once."
+      - "Component names start with a capital letter, and so does the file name: TaskItem.tsx."
+    solution: |
+      Create `todo-app/components/TaskItem.tsx` with the code from the task.
+    success: Your first component. It doesn't appear yet, because nothing uses it. That's next.
+    links:
+      - title: "React Fundamentals: components and props"
+        url: https://reactnative.dev/docs/intro-react
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+  - id: use-component
+    title: Use your component
+    task: |
+      In `todo-app/App.tsx`, **import** TaskItem at the top, under the other imports:
+
+      ```tsx
+      import TaskItem from './components/TaskItem';
+      ```
+
+      Then, below your header `</View>`, add three tasks:
+
+      ```tsx
+      <TaskItem title="Buy milk" />
+      <TaskItem title="Finish AppForge Level 2" />
+      <TaskItem title="Call Grandma" />
+      ```
+
+      Save and look at your browser.
+    focus:
+      path: todo-app/App.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "import TaskItem from ['\"]\\./components/TaskItem['\"]"
+          message: "Import it at the top of App.tsx: import TaskItem from './components/TaskItem';"
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "<TaskItem[^>]*title="
+          message: "Use your component with a title prop, like <TaskItem title=\"Buy milk\" />."
+    hints:
+      - "The import path starts with ./ which means \"from this folder\". Don't add .tsx at the end."
+      - "<TaskItem title=\"Buy milk\" /> ends with /> because it has nothing between an opening and closing tag."
+      - "If you see \"Cannot find module\", check the folder and file names, including capital letters."
+    solution: |
+      ```tsx
+      import TaskItem from './components/TaskItem';
+      ```
+
+      ```tsx
+      <TaskItem title="Buy milk" />
+      <TaskItem title="Finish AppForge Level 2" />
+      <TaskItem title="Call Grandma" />
+      ```
+    success: Three rows from one component. Change its style once and all three change.
+    links: []
+
+  - id: style-component
+    title: Make the rows look like cards
+    task: |
+      In `TaskItem.tsx`, give the row rounded corners by adding `borderRadius` to the `row` style:
+
+      ```tsx
+      borderRadius: 12,
+      ```
+
+      Then, in `App.tsx`, wrap your three `<TaskItem ... />` lines in a View with a gap, so the cards don't touch:
+
+      ```tsx
+      <View style={styles.list}>
+        ...your three TaskItems...
+      </View>
+      ```
+
+      and add `list: { gap: 8 },` to App's styles.
+    focus:
+      path: todo-app/components/TaskItem.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: todo-app/components/TaskItem.tsx
+          pattern: "row:\\s*\\{[^}]*borderRadius:\\s*\\d+"
+          message: "Add borderRadius: 12 inside the row style in TaskItem.tsx."
+        - type: fileMatches
+          path: todo-app/App.tsx
+          pattern: "list:\\s*\\{[^}]*gap:\\s*\\d+"
+          message: "Add a list style with gap: 8 in App.tsx, and use it on the View around your TaskItems."
+    hints:
+      - "Each style is a name followed by { ... }, and each property inside ends with a comma."
+      - "Notice that changing TaskItem.tsx once changed all three rows."
+      - "gap adds space between the items inside a View."
+    solution: |
+      In `TaskItem.tsx` add `borderRadius: 12,` to `row`. In `App.tsx`:
+
+      ```tsx
+      <View style={styles.list}>
+        <TaskItem title="Buy milk" />
+        <TaskItem title="Finish AppForge Level 2" />
+        <TaskItem title="Call Grandma" />
+      </View>
+      ```
+
+      and `list: { gap: 8 },` in the styles.
+    success: Your list looks like a real app now.
+    links: []
+
+quiz:
+  - question: What are props?
+    options:
+      - Styles for a component
+      - Information you pass into a component, like title="Buy milk"
+      - Files in the components folder
+    answer: 1
+    explanation: Props are a component's inputs, like a function's parameters.
+  - question: Why must TaskItem start with a capital letter?
+    options:
+      - It's a TypeScript rule for all functions
+      - React treats capitalised tags as your components and lowercase tags as built-in elements
+      - It doesn't matter
+    answer: 1
+    explanation: React uses the capital letter to know <TaskItem> is a component you wrote.
+  - question: What does {title} mean inside JSX?
+    options:
+      - Show the word "title"
+      - Show the value of the title variable
+      - Make the text bold
+    answer: 1
+    explanation: Curly brackets switch from text to code, so {title} shows whatever value title holds.
+
+links:
+  - title: "React Fundamentals"
+    url: https://reactnative.dev/docs/intro-react
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-20"
