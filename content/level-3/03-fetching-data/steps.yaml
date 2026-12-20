@@ -1,0 +1,235 @@
+steps:
+  - id: get-weather
+    title: Write getWeather
+    task: |
+      Create **`weather-app/src/lib/weather.ts`** (make the `lib` folder inside `src`, not inside `app`, because it isn't a screen):
+
+      ```ts
+      export type City = {
+        name: string;
+        country: string;
+        latitude: number;
+        longitude: number;
+      };
+
+      export type Weather = {
+        temperature: number;
+        windSpeed: number;
+      };
+
+      export async function getWeather(latitude: number, longitude: number): Promise<Weather> {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,wind_speed_10m`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error('Could not load the weather.');
+        }
+        const data = await response.json();
+        return {
+          temperature: data.current.temperature_2m,
+          windSpeed: data.current.wind_speed_10m,
+        };
+      }
+      ```
+
+      Before moving on, paste the forecast address from the lesson into your browser to see the JSON it returns.
+    focus:
+      path: weather-app/src/lib/weather.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/lib/weather.ts
+          pattern: "export async function getWeather\\s*\\("
+          message: "Create weather-app/src/lib/weather.ts with export async function getWeather(latitude: number, longitude: number)."
+        - type: fileMatches
+          path: weather-app/src/lib/weather.ts
+          pattern: "await fetch\\("
+          message: "getWeather should ask the API with await fetch(url)."
+        - type: fileContains
+          path: weather-app/src/lib/weather.ts
+          text: "api.open-meteo.com/v1/forecast"
+          message: "Use the Open-Meteo forecast address: https://api.open-meteo.com/v1/forecast?..."
+    hints:
+      - "The address is a template string (backticks), so ${latitude} and ${longitude} are filled in."
+      - "response.ok is false when the server answers with an error. throw stops the function and reports the problem."
+      - "data.current.temperature_2m matches the JSON you saw in the browser: an object called current with a temperature_2m inside."
+    solution: |
+      Create `src/lib/weather.ts` with the code from the task.
+    success: Your app can now ask the internet for weather.
+    links:
+      - title: "Open-Meteo weather API documentation"
+        url: https://open-meteo.com/en/docs
+        kind: docs
+        source: Open-Meteo
+        checked: "2026-12-20"
+
+  - id: find-city
+    title: Write findCity
+    task: |
+      Add a second function to `weather.ts`, which turns a city name into a location:
+
+      ```ts
+      export async function findCity(name: string): Promise<City | null> {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error('Could not search for that city.');
+        }
+        const data = await response.json();
+        const first = data.results?.[0];
+        if (!first) {
+          return null;
+        }
+        return {
+          name: first.name,
+          country: first.country ?? '',
+          latitude: first.latitude,
+          longitude: first.longitude,
+        };
+      }
+      ```
+    focus:
+      path: weather-app/src/lib/weather.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/lib/weather.ts
+          pattern: "export async function findCity\\s*\\("
+          message: "Add export async function findCity(name: string): Promise<City | null> to weather.ts."
+        - type: fileContains
+          path: weather-app/src/lib/weather.ts
+          text: "geocoding-api.open-meteo.com/v1/search"
+          message: "findCity should use the geocoding address: https://geocoding-api.open-meteo.com/v1/search?..."
+    hints:
+      - "encodeURIComponent makes names with spaces or accents, like São Paulo, safe inside an address."
+      - "data.results?.[0] means: the first result, or undefined if there are none. ?. stops safely instead of crashing."
+      - "City | null means the function returns a City, or null when nothing was found."
+    solution: |
+      Add the `findCity` function from the task to `src/lib/weather.ts`.
+    success: Name in, location out. Now connect it to the screen.
+    links:
+      - title: "Open-Meteo geocoding API"
+        url: https://open-meteo.com/en/docs/geocoding-api
+        kind: docs
+        source: Open-Meteo
+        checked: "2026-12-20"
+
+  - id: show-weather
+    title: Show the weather on the city screen
+    task: |
+      Update **`src/app/city/[name].tsx`**:
+
+      1. Add the imports:
+
+         ```tsx
+         import { useEffect, useState } from 'react';
+         import { findCity, getWeather, type City, type Weather } from '@/lib/weather';
+         ```
+
+         (`@/` means "the src folder".)
+
+      2. Under the `useLocalSearchParams` line, add state and an effect that loads the weather:
+
+         ```tsx
+         const [city, setCity] = useState<City | null>(null);
+         const [weather, setWeather] = useState<Weather | null>(null);
+
+         useEffect(() => {
+           const load = async () => {
+             const found = await findCity(name);
+             if (found === null) return;
+             setCity(found);
+             setWeather(await getWeather(found.latitude, found.longitude));
+           };
+           load();
+         }, [name]);
+         ```
+
+      3. Replace the `<Text>{name}</Text>` with:
+
+         ```tsx
+         {city && weather && (
+           <View style={styles.card}>
+             <Text style={styles.city}>{city.name}, {city.country}</Text>
+             <Text style={styles.temperature}>{Math.round(weather.temperature)}°C</Text>
+             <Text style={styles.detail}>Wind: {weather.windSpeed} km/h</Text>
+           </View>
+         )}
+         ```
+
+      4. Add styles: `card: { gap: 8 },`, `temperature: { fontSize: 64, fontWeight: 'bold' },` and `detail: { fontSize: 16, color: '#555' },`
+
+      Click **Try: Accra** in your app.
+    focus:
+      path: weather-app/src/app/city/[name].tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "useEffect\\("
+          message: "Load the weather in a useEffect when the screen opens."
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "findCity\\("
+          message: "Call findCity(name) inside your useEffect."
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "getWeather\\("
+          message: "Call getWeather(found.latitude, found.longitude) after finding the city."
+    hints:
+      - "{city && weather && ( ... )} shows the card only once both have arrived. Before that they're null."
+      - "Math.round turns 27.4 into 27."
+      - "Nothing showing? Open the browser's developer tools (F12) and look at the Console for red errors, or use Explain an error."
+    solution: |
+      See the code in the task. The whole `useEffect`:
+
+      ```tsx
+      useEffect(() => {
+        const load = async () => {
+          const found = await findCity(name);
+          if (found === null) return;
+          setCity(found);
+          setWeather(await getWeather(found.latitude, found.longitude));
+        };
+        load();
+      }, [name]);
+      ```
+    success: Live weather, from the internet, on your screen. That's a real app.
+    links:
+      - title: "React Fundamentals"
+        url: https://reactnative.dev/docs/intro-react
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: What does await do?
+    options:
+      - Waits until a slow result, like an answer from the internet, is ready
+      - Makes the code faster
+      - Repeats a line forever
+    answer: 0
+    explanation: await pauses the function until the result arrives, without freezing the rest of the app.
+  - question: When does a useEffect with [name] at the end run?
+    options:
+      - Only once, ever
+      - After the screen appears, and again whenever name changes
+      - Every time you tap the screen
+    answer: 1
+    explanation: The list says what the effect depends on. It runs after the screen first appears and whenever one of those values changes.
+  - question: What is JSON?
+    options:
+      - A way to write data as text, looking like TypeScript objects
+      - A kind of image
+      - A programming language for phones
+    answer: 0
+    explanation: APIs send data as JSON text. response.json() turns it into objects your code can use.
+
+links:
+  - title: "Open-Meteo weather API documentation"
+    url: https://open-meteo.com/en/docs
+    kind: docs
+    source: Open-Meteo
+    checked: "2026-12-20"

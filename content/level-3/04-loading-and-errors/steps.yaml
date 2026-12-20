@@ -1,0 +1,162 @@
+steps:
+  - id: loading
+    title: Show a spinner while loading
+    task: |
+      In `src/app/city/[name].tsx`:
+
+      1. Add `ActivityIndicator` to the `react-native` import.
+      2. Add state: `const [loading, setLoading] = useState(true);`
+      3. Show the spinner just under `<Stack.Screen ... />`:
+
+         ```tsx
+         {loading && <ActivityIndicator size="large" />}
+         ```
+
+      You'll turn it off in the next step.
+    focus:
+      path: weather-app/src/app/city/[name].tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "\\[\\s*loading\\s*,\\s*setLoading\\s*\\]\\s*=\\s*useState"
+          message: "Add const [loading, setLoading] = useState(true);"
+        - type: fileContains
+          path: weather-app/src/app/city/[name].tsx
+          text: "<ActivityIndicator"
+          caseSensitive: true
+          message: "Show {loading && <ActivityIndicator size=\"large\" />} under the Stack.Screen line."
+    hints:
+      - "ActivityIndicator comes from 'react-native', like View and Text."
+      - "{loading && ...} shows the spinner only while loading is true."
+      - "For now the spinner never stops. That's expected, and the next step fixes it."
+    solution: |
+      ```tsx
+      const [loading, setLoading] = useState(true);
+      ```
+
+      ```tsx
+      {loading && <ActivityIndicator size="large" />}
+      ```
+    success: Users can see the app is working.
+    links:
+      - title: "ActivityIndicator"
+        url: https://reactnative.dev/docs/activityindicator
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-20"
+
+  - id: try-catch
+    title: Catch problems and stop the spinner
+    task: |
+      Add error state, `const [error, setError] = useState('');`, then wrap the work inside `load` in **try / catch / finally**:
+
+      ```tsx
+      const load = async () => {
+        setLoading(true);
+        setError('');
+        try {
+          const found = await findCity(name);
+          if (found === null) return;
+          setCity(found);
+          setWeather(await getWeather(found.latitude, found.longitude));
+        } catch {
+          setError('Could not load the weather. Check your internet connection and try again.');
+        } finally {
+          setLoading(false);
+        }
+      };
+      ```
+
+      Show the message under the spinner:
+
+      ```tsx
+      {error !== '' && <Text style={styles.error}>{error}</Text>}
+      ```
+
+      and add `error: { color: '#c0392b', fontSize: 16 },` to the styles.
+
+      **Test it:** in your browser's developer tools (F12), open the Network tab, choose **Offline**, and reload a city.
+    focus:
+      path: weather-app/src/app/city/[name].tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "try\\s*\\{[\\s\\S]*\\}\\s*catch[\\s\\S]*\\}\\s*finally\\s*\\{"
+          message: "Wrap the loading code in try { ... } catch { ... } finally { ... }."
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "finally\\s*\\{\\s*setLoading\\(\\s*false\\s*\\)"
+          message: "Turn the spinner off inside finally: finally { setLoading(false); }"
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "\\[\\s*error\\s*,\\s*setError\\s*\\]\\s*=\\s*useState"
+          message: "Add const [error, setError] = useState('');"
+    hints:
+      - "Everything that might fail goes inside try { }."
+      - "finally runs whether it worked or not, so the spinner always stops."
+      - "Remember to set Network back to No throttling in the developer tools afterwards."
+    solution: |
+      See the `load` function in the task.
+    success: No more blank screens when the internet drops. Your app explains what's going on.
+    links: []
+
+  - id: not-found
+    title: Handle "city not found"
+    task: |
+      A typo isn't a crash. When `findCity` returns `null`, tell the user. Change `if (found === null) return;` to:
+
+      ```tsx
+      if (found === null) {
+        setError(`Couldn't find a city called ${name}.`);
+        return;
+      }
+      ```
+
+      **Test it:** change the address in your browser to `/city/Nowhereville`.
+    focus:
+      path: weather-app/src/app/city/[name].tsx
+    check:
+      type: fileContains
+      path: weather-app/src/app/city/[name].tsx
+      text: "Couldn't find a city called"
+      message: "When found is null, call setError(`Couldn't find a city called ${name}.`) before return."
+    hints:
+      - "The message uses backticks so ${name} is filled in."
+      - "return still stops the function, but now only after setting the message."
+      - "finally still runs after that return, so the spinner stops too."
+    solution: |
+      ```tsx
+      if (found === null) {
+        setError(`Couldn't find a city called ${name}.`);
+        return;
+      }
+      ```
+    success: Your app handles all three cases (loading, success and failure) like a professional app.
+    links: []
+
+quiz:
+  - question: Why turn the spinner off in finally?
+    options:
+      - finally runs whether the code worked or failed, so the spinner always stops
+      - It's faster
+      - catch can't change state
+    answer: 0
+    explanation: If you only turned it off after success, a failure would leave the spinner spinning forever.
+  - question: The user types "Acrra" by mistake. Which part of the code handles it?
+    options:
+      - The catch block
+      - The found === null check
+      - Nothing; the app crashes
+    answer: 1
+    explanation: A typo isn't an error. The API answers fine, just with no results, so findCity returns null and you show a message.
+
+links:
+  - title: "ActivityIndicator"
+    url: https://reactnative.dev/docs/activityindicator
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-20"

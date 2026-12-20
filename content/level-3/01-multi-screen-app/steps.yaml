@@ -1,0 +1,146 @@
+steps:
+  - id: create
+    title: Create the project
+    task: |
+      In a terminal **at your practice folder**, create the app. This time, **don't** add `--template`, so you get the default template with Expo Router:
+
+      ```
+      npx create-expo-app@latest weather-app
+      ```
+
+      It includes web support already, so there's nothing extra to install.
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/package.json
+          pattern: "\"expo-router\"\\s*:"
+          message: "I can't find a weather-app with Expo Router yet. Run the command without --template from your practice folder, and wait for it to finish."
+        - type: folderExists
+          path: weather-app/node_modules
+          message: "weather-app was created, but its packages are still downloading. Wait for the prompt to come back, then check again."
+    hints:
+      - "Run cd .. until the prompt ends with your practice folder's name."
+      - "No --template this time: the default template is the one with Expo Router."
+      - "It downloads more packages than before, so it can take a few minutes."
+    solution: |
+      ```
+      npx create-expo-app@latest weather-app
+      ```
+    success: A project with screens built in.
+    links:
+      - title: "Introduction to Expo Router"
+        url: https://docs.expo.dev/router/introduction/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: reset
+    title: Clear out the example code
+    task: |
+      Go into the project and run its reset script:
+
+      ```
+      cd weather-app
+      npm run reset-project
+      ```
+
+      It asks whether to keep the example code in a folder. Type **`n`** and press **Enter**. You don't need it, and keeping it would fill VS Code with red underlines later.
+
+      Afterwards, `src/app` contains just `index.tsx` and `_layout.tsx`.
+    check:
+      type: all
+      checks:
+        - type: fileExists
+          path: weather-app/src/app/index.tsx
+          message: "I can't find weather-app/src/app/index.tsx. Run npm run reset-project inside weather-app."
+        - type: fileMissing
+          path: weather-app/src/app/explore.tsx
+          message: "The example screens are still there. Run npm run reset-project inside weather-app and answer n."
+    hints:
+      - "The prompt must end with weather-app before you run the script."
+      - "npm run reset-project runs a small program that came with the template."
+      - "If you answered y by mistake, that's OK: delete the example folder it made, in the Explorer."
+    solution: |
+      ```
+      cd weather-app
+      npm run reset-project
+      ```
+
+      Answer `n`.
+    success: Two files, one screen. A clean start.
+    links: []
+
+  - id: title
+    title: Name your first screen
+    task: |
+      1. Open **`weather-app/src/app/_layout.tsx`** and give the home screen a title in the header:
+
+         ```tsx
+         import { Stack } from 'expo-router';
+
+         export default function RootLayout() {
+           return (
+             <Stack>
+               <Stack.Screen name="index" options={{ title: 'Weather' }} />
+             </Stack>
+           );
+         }
+         ```
+
+      2. In **`src/app/index.tsx`**, replace the starter text with `<Text style={styles.intro}>Check the weather anywhere in the world.</Text>`, and add `intro: { fontSize: 18 },` to its styles.
+
+      Start it with **▶ Run my app** (choose **weather-app**) and press **w**.
+    focus:
+      path: weather-app/src/app/_layout.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/_layout.tsx
+          pattern: "Stack\\.Screen\\s+name=[\"']index[\"'][^>]*title:\\s*['\"]Weather['\"]"
+          message: "In _layout.tsx, add <Stack.Screen name=\"index\" options={{ title: 'Weather' }} /> inside <Stack> ... </Stack>."
+        - type: fileNotContains
+          path: weather-app/src/app/index.tsx
+          text: "Edit src/app/index.tsx"
+          message: "index.tsx still shows the starter text. Replace it with your intro sentence."
+    hints:
+      - "<Stack /> on one line becomes <Stack> ... </Stack> with the Stack.Screen in between."
+      - "name=\"index\" must match the file name index.tsx, without .tsx."
+      - "options={{ title: 'Weather' }} has double curly brackets: one for code, one for the object."
+    solution: |
+      ```tsx
+      <Stack>
+        <Stack.Screen name="index" options={{ title: 'Weather' }} />
+      </Stack>
+      ```
+    success: Your screen has a header with a title. Next you'll add more screens and move between them.
+    links:
+      - title: "Introduction to Expo Router"
+        url: https://docs.expo.dev/router/introduction/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: In Expo Router, what makes src/app/about.tsx a screen?
+    options:
+      - Being in the src/app folder
+      - Its name starting with a capital letter
+      - Importing it in App.tsx
+    answer: 0
+    explanation: Every file in the src/app folder becomes a screen automatically. Its address comes from its file name.
+  - question: What is _layout.tsx for?
+    options:
+      - It's the home screen
+      - It decides how screens fit together, such as a Stack with a header and back button
+      - It stores the app's data
+    answer: 1
+    explanation: Layout files aren't screens. They wrap the screens in their folder, here in a Stack.
+
+links:
+  - title: "Introduction to Expo Router"
+    url: https://docs.expo.dev/router/introduction/
+    kind: docs
+    source: Expo documentation
+    checked: "2026-12-20"

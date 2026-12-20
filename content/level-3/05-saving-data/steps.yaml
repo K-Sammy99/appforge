@@ -1,0 +1,184 @@
+steps:
+  - id: install
+    title: Install AsyncStorage
+    task: |
+      Stop your app (**Ctrl+C** in its terminal). Then, inside `weather-app`, install the package:
+
+      ```
+      npx expo install @react-native-async-storage/async-storage
+      ```
+
+      Start the app again afterwards with **▶ Run my app**.
+    check:
+      type: fileMatches
+      path: weather-app/package.json
+      pattern: "\"@react-native-async-storage/async-storage\"\\s*:"
+      message: "weather-app/package.json doesn't list @react-native-async-storage/async-storage yet. Run the npx expo install command inside weather-app."
+    hints:
+      - "The prompt must end with weather-app."
+      - "The package name is long. Copy it exactly, including the @ at the start and the / in the middle."
+      - "npx expo install picks the version that matches your Expo version."
+    solution: |
+      ```
+      npx expo install @react-native-async-storage/async-storage
+      ```
+    success: Installed. Now use it.
+    links:
+      - title: "AsyncStorage in Expo"
+        url: https://docs.expo.dev/versions/latest/sdk/async-storage/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: favorites-file
+    title: Write load and save functions
+    task: |
+      Create **`weather-app/src/lib/favorites.ts`**:
+
+      ```ts
+      import AsyncStorage from '@react-native-async-storage/async-storage';
+
+      const KEY = 'favorite-cities';
+
+      export async function loadFavorites(): Promise<string[]> {
+        const saved = await AsyncStorage.getItem(KEY);
+        if (saved === null) {
+          return [];
+        }
+        return JSON.parse(saved);
+      }
+
+      export async function saveFavorites(cities: string[]): Promise<void> {
+        await AsyncStorage.setItem(KEY, JSON.stringify(cities));
+      }
+      ```
+    focus:
+      path: weather-app/src/lib/favorites.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/lib/favorites.ts
+          pattern: "AsyncStorage\\.setItem\\([^)]*JSON\\.stringify\\("
+          message: "saveFavorites should save the list as text: await AsyncStorage.setItem(KEY, JSON.stringify(cities));"
+        - type: fileMatches
+          path: weather-app/src/lib/favorites.ts
+          pattern: "JSON\\.parse\\("
+          message: "loadFavorites should turn the saved text back into a list with JSON.parse(saved)."
+        - type: fileMatches
+          path: weather-app/src/lib/favorites.ts
+          pattern: "AsyncStorage\\.getItem\\("
+          message: "loadFavorites should read the saved text with await AsyncStorage.getItem(KEY)."
+    hints:
+      - "This goes in src/lib, next to weather.ts."
+      - "getItem gives null the very first time, before anything was saved. That's why loadFavorites returns [] then."
+      - "KEY is the drawer's name. Using one constant means you can't misspell it in one place."
+    solution: |
+      Create `src/lib/favorites.ts` with the code from the task.
+    success: Two small functions, and your app can remember things forever.
+    links:
+      - title: "AsyncStorage usage"
+        url: https://react-native-async-storage.github.io/2.0/Usage/
+        kind: docs
+        source: AsyncStorage documentation
+        checked: "2026-12-20"
+
+  - id: save-button
+    title: Add a "Save city" button
+    task: |
+      In `src/app/city/[name].tsx`:
+
+      1. Import the functions, and add `Pressable` to the `react-native` import:
+
+         ```tsx
+         import { loadFavorites, saveFavorites } from '@/lib/favorites';
+         ```
+
+      2. Add state and load the saved list when the screen opens:
+
+         ```tsx
+         const [favorites, setFavorites] = useState<string[]>([]);
+
+         useEffect(() => {
+           loadFavorites().then(setFavorites);
+         }, []);
+
+         const isSaved = favorites.includes(name);
+
+         const toggleSaved = async () => {
+           const next = isSaved ? favorites.filter((c) => c !== name) : [...favorites, name];
+           setFavorites(next);
+           await saveFavorites(next);
+         };
+         ```
+
+      3. Inside the weather card, under the wind line:
+
+         ```tsx
+         <Pressable style={styles.button} onPress={toggleSaved}>
+           <Text style={styles.buttonText}>{isSaved ? 'Remove from saved' : 'Save city'}</Text>
+         </Pressable>
+         ```
+
+         with `button: { backgroundColor: '#1f5fd6', borderRadius: 12, padding: 12, alignItems: 'center' },` and `buttonText: { color: '#fff', fontWeight: 'bold' },`
+
+      Save a city, then **reload the browser page**: the button still says "Remove from saved".
+    focus:
+      path: weather-app/src/app/city/[name].tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "saveFavorites\\("
+          message: "Call await saveFavorites(next); in toggleSaved."
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "loadFavorites\\(\\)"
+          message: "Load the saved list when the screen opens: loadFavorites().then(setFavorites);"
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "onPress=\\{toggleSaved\\}"
+          message: "Add a <Pressable onPress={toggleSaved}> button inside the weather card."
+    hints:
+      - ".then(setFavorites) means: when loading finishes, put the list in state."
+      - "favorites.includes(name) is true if this city is already saved."
+      - "The [] at the end of this useEffect means it runs once, when the screen opens."
+    solution: |
+      See the code in the task. `toggleSaved` either removes the city with `filter` or adds it with `[...favorites, name]`, then saves the new list.
+    success: Your app remembers things between visits. Next, the project brings it all together on the home screen.
+    links:
+      - title: "AsyncStorage usage"
+        url: https://react-native-async-storage.github.io/2.0/Usage/
+        kind: docs
+        source: AsyncStorage documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: Why use JSON.stringify before saving a list?
+    options:
+      - AsyncStorage can only store text
+      - It makes the list shorter
+      - It encrypts the data
+    answer: 0
+    explanation: AsyncStorage stores strings only. JSON.stringify turns the list into text; JSON.parse turns it back.
+  - question: Should you store a password in AsyncStorage?
+    options:
+      - Yes, it's permanent
+      - No, it isn't encrypted
+    answer: 1
+    explanation: AsyncStorage is fine for favourites and settings, but anything secret needs secure storage.
+  - question: What does getItem return the very first time, before anything was saved?
+    options:
+      - An empty list
+      - "null"
+      - An error
+    answer: 1
+    explanation: An empty drawer gives null, which is why loadFavorites checks for null and returns [] instead.
+
+links:
+  - title: "AsyncStorage in Expo"
+    url: https://docs.expo.dev/versions/latest/sdk/async-storage/
+    kind: docs
+    source: Expo documentation
+    checked: "2026-12-20"

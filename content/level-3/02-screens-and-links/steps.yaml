@@ -1,0 +1,156 @@
+steps:
+  - id: about
+    title: Add an About screen
+    task: |
+      1. Create **`weather-app/src/app/about.tsx`**:
+
+         ```tsx
+         import { StyleSheet, Text, View } from 'react-native';
+
+         export default function About() {
+           return (
+             <View style={styles.container}>
+               <Text style={styles.text}>A weather app built with AppForge.</Text>
+             </View>
+           );
+         }
+
+         const styles = StyleSheet.create({
+           container: { flex: 1, padding: 20, gap: 12 },
+           text: { fontSize: 18 },
+         });
+         ```
+
+      2. In `_layout.tsx`, give it a title: `<Stack.Screen name="about" options={{ title: 'About' }} />`
+      3. In `index.tsx`, import `Link` from `expo-router` and add, under your intro text:
+
+         ```tsx
+         <Link href="/about" style={styles.link}>About this app</Link>
+         ```
+
+         with `link: { color: '#1f5fd6', fontSize: 16 },` in the styles.
+    focus:
+      path: weather-app/src/app/index.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/about.tsx
+          pattern: "export default function \\w+\\s*\\("
+          message: "Create weather-app/src/app/about.tsx with export default function About() { ... }."
+        - type: fileMatches
+          path: weather-app/src/app/index.tsx
+          pattern: "href=[\"'{]?[\"']?/about[\"']"
+          message: "Add <Link href=\"/about\">About this app</Link> to index.tsx."
+        - type: fileMatches
+          path: weather-app/src/app/_layout.tsx
+          pattern: "Stack\\.Screen\\s+name=[\"']about[\"']"
+          message: "Add <Stack.Screen name=\"about\" options={{ title: 'About' }} /> in _layout.tsx."
+    hints:
+      - "about.tsx goes in src/app, next to index.tsx. That's what makes it a screen."
+      - "import { Link } from 'expo-router'; at the top of index.tsx."
+      - "Click the link in your browser: the About screen slides in, with a back arrow."
+    solution: |
+      `src/app/about.tsx` as in the task, plus in `index.tsx`:
+
+      ```tsx
+      <Link href="/about" style={styles.link}>About this app</Link>
+      ```
+    success: Two screens and a link between them. Notice the back arrow came for free.
+    links:
+      - title: "Expo Router API reference"
+        url: https://docs.expo.dev/versions/latest/sdk/router/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: city-route
+    title: One screen for every city
+    task: |
+      1. Inside `src/app`, create a folder **`city`**, and in it a file named exactly **`[name].tsx`** (with the square brackets):
+
+         ```tsx
+         import { Stack, useLocalSearchParams } from 'expo-router';
+         import { StyleSheet, Text, View } from 'react-native';
+
+         export default function CityScreen() {
+           const { name } = useLocalSearchParams<{ name: string }>();
+
+           return (
+             <View style={styles.container}>
+               <Stack.Screen options={{ title: name }} />
+               <Text style={styles.city}>{name}</Text>
+             </View>
+           );
+         }
+
+         const styles = StyleSheet.create({
+           container: { flex: 1, padding: 20, gap: 16 },
+           city: { fontSize: 24, fontWeight: 'bold' },
+         });
+         ```
+
+      2. In `index.tsx`, add a link to it, above the About link:
+
+         ```tsx
+         <Link href={{ pathname: '/city/[name]', params: { name: 'Accra' } }} style={styles.link}>
+           Try: Accra
+         </Link>
+         ```
+
+      Click it. Then, in the browser's address bar, change `Accra` to another city and press Enter.
+    focus:
+      path: weather-app/src/app/index.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "useLocalSearchParams"
+          message: "Create weather-app/src/app/city/[name].tsx and read the name with useLocalSearchParams."
+        - type: fileMatches
+          path: weather-app/src/app/index.tsx
+          pattern: "pathname:\\s*['\"]/city/\\[name\\]['\"]"
+          message: "Link to the city screen with href={{ pathname: '/city/[name]', params: { name: 'Accra' } }}."
+    hints:
+      - "The file name really is [name].tsx, square brackets included. That's how Expo Router knows the name can be anything."
+      - "Right-click the app folder in src → New Folder → city, then right-click city → New File → [name].tsx."
+      - "If VS Code underlines the href in red, save all files and wait a moment: Expo updates its list of routes while the app is running."
+    solution: |
+      Create `src/app/city/[name].tsx` as in the task, and in `index.tsx`:
+
+      ```tsx
+      <Link href={{ pathname: '/city/[name]', params: { name: 'Accra' } }} style={styles.link}>
+        Try: Accra
+      </Link>
+      ```
+    success: One file now shows any city in the world. Next, real weather for it.
+    links:
+      - title: "Expo Router API reference"
+        url: https://docs.expo.dev/versions/latest/sdk/router/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+quiz:
+  - question: Which file handles the address /city/Tokyo?
+    options:
+      - src/app/city/Tokyo.tsx only
+      - "src/app/city/[name].tsx"
+      - src/app/index.tsx
+    answer: 1
+    explanation: Square brackets mean "match anything here", so [name].tsx handles every city, and name is "Tokyo".
+  - question: How does the city screen know which city to show?
+    options:
+      - It reads it with useLocalSearchParams
+      - It asks the user
+      - It's always Accra
+    answer: 0
+    explanation: "useLocalSearchParams returns the values from the address, such as { name: \"Tokyo\" }."
+
+links:
+  - title: "Introduction to Expo Router"
+    url: https://docs.expo.dev/router/introduction/
+    kind: docs
+    source: Expo documentation
+    checked: "2026-12-20"

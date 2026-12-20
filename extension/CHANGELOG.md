@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0
+- Level 3, Real apps: An app with screens (Expo Router), Screens and links, Data from the internet, Loading and errors, Saving data on the device, and the weather app project (Open-Meteo, credited under CC BY 4.0).
+
 ## 0.4.0
 - Level 2, Building screens: A new app, Layout with Flexbox, Your own components, Lists from data, State and buttons, and the to-do app project.
 

@@ -1,0 +1,201 @@
+steps:
+  - id: search
+    title: Search for any city
+    task: |
+      In `src/app/index.tsx`, add a search box that opens the city screen:
+
+      1. Imports: `router` from `expo-router` (next to `Link`); `useState` from `react`; and `Pressable`, `TextInput` from `react-native`.
+      2. Inside the component:
+
+         ```tsx
+         const [text, setText] = useState('');
+
+         const search = () => {
+           const city = text.trim();
+           if (city === '') return;
+           router.push({ pathname: '/city/[name]', params: { name: city } });
+           setText('');
+         };
+         ```
+
+      3. Under the intro text, a search row:
+
+         ```tsx
+         <View style={styles.searchRow}>
+           <TextInput
+             style={styles.input}
+             placeholder="Search for a city"
+             value={text}
+             onChangeText={setText}
+             onSubmitEditing={search}
+           />
+           <Pressable style={styles.button} onPress={search}>
+             <Text style={styles.buttonText}>Go</Text>
+           </Pressable>
+         </View>
+         ```
+
+      4. Styles: `searchRow: { flexDirection: 'row', gap: 8 },`, `input: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },`, `button: { backgroundColor: '#1f5fd6', borderRadius: 12, paddingHorizontal: 16, justifyContent: 'center' },` and `buttonText: { color: '#fff', fontWeight: 'bold' },`. Also change the container to `container: { flex: 1, padding: 20, gap: 12 },` so things start at the top.
+    focus:
+      path: weather-app/src/app/index.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/index.tsx
+          pattern: "router\\.push\\("
+          message: "In search, open the city screen with router.push({ pathname: '/city/[name]', params: { name: city } });"
+        - type: fileMatches
+          path: weather-app/src/app/index.tsx
+          pattern: "<TextInput[\\s\\S]*?onChangeText=\\{setText\\}"
+          message: "Add a <TextInput value={text} onChangeText={setText} ... /> for the search box."
+    hints:
+      - "This is the same controlled-input pattern as your to-do app in Level 2."
+      - "onSubmitEditing={search} lets people press Enter instead of tapping Go."
+      - "Try a city with a space, like New York. encodeURIComponent in findCity takes care of it."
+    solution: |
+      See the code in the task. The key line is:
+
+      ```tsx
+      router.push({ pathname: '/city/[name]', params: { name: city } });
+      ```
+    success: Any city in the world, one search away.
+    links:
+      - title: "Expo Router API reference"
+        url: https://docs.expo.dev/versions/latest/sdk/router/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: saved-list
+    title: List saved cities on the home screen
+    task: |
+      Still in `index.tsx`:
+
+      1. Imports: add `useFocusEffect` to the `expo-router` import, `useCallback` to the `react` import, and `import { loadFavorites } from '@/lib/favorites';`
+      2. State and refresh:
+
+         ```tsx
+         const [favorites, setFavorites] = useState<string[]>([]);
+
+         useFocusEffect(
+           useCallback(() => {
+             loadFavorites().then(setFavorites);
+           }, [])
+         );
+         ```
+
+      3. Under the search row:
+
+         ```tsx
+         <Text style={styles.heading}>Saved cities</Text>
+         {favorites.length === 0 && <Text style={styles.empty}>No saved cities yet.</Text>}
+         {favorites.map((city) => (
+           <Link key={city} href={{ pathname: '/city/[name]', params: { name: city } }} style={styles.saved}>
+             {city}
+           </Link>
+         ))}
+         ```
+
+      4. Styles: `heading: { fontSize: 20, fontWeight: 'bold', marginTop: 12 },`, `empty: { color: '#777' },` and `saved: { fontSize: 18, paddingVertical: 6 },`
+
+      Save a city, press back: it appears in the list straight away.
+    focus:
+      path: weather-app/src/app/index.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/index.tsx
+          pattern: "useFocusEffect\\("
+          message: "Reload the saved cities whenever the home screen comes back into view, with useFocusEffect(useCallback(() => { ... }, []));"
+        - type: fileMatches
+          path: weather-app/src/app/index.tsx
+          pattern: "favorites\\.map\\("
+          message: "Show each saved city with favorites.map((city) => ( <Link ...>{city}</Link> ))."
+    hints:
+      - "Try it with useEffect instead of useFocusEffect: the list doesn't update when you press back. That's why useFocusEffect exists."
+      - "key={city} works because each city appears only once in the list."
+      - "favorites.length === 0 && ... shows the empty message only when nothing is saved."
+    solution: |
+      See the code in the task.
+    success: Your saved cities are one tap away, and they survive closing the app.
+    links:
+      - title: "Expo Router API reference"
+        url: https://docs.expo.dev/versions/latest/sdk/router/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-20"
+
+  - id: credit
+    title: Credit the weather data
+    task: |
+      Open-Meteo's licence asks for a credit with a link wherever its data appears. Add this to the **bottom** of both the city screen (`city/[name].tsx`, after the card) and the About screen:
+
+      ```tsx
+      <Link href="https://open-meteo.com/" style={styles.credit}>
+        Weather data by Open-Meteo.com
+      </Link>
+      ```
+
+      Import `Link` from `expo-router` in both files. Add a `credit` style: `credit: { color: '#1f5fd6' },` (on the city screen, add `marginTop: 'auto'` to push it to the bottom).
+    focus:
+      path: weather-app/src/app/city/[name].tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: weather-app/src/app/city/[name].tsx
+          pattern: "href=[\"']https://open-meteo\\.com/?[\"'][\\s\\S]*?Weather data by Open-Meteo\\.com"
+          message: "Add <Link href=\"https://open-meteo.com/\">Weather data by Open-Meteo.com</Link> to the city screen."
+        - type: fileMatches
+          path: weather-app/src/app/about.tsx
+          pattern: "href=[\"']https://open-meteo\\.com/?[\"'][\\s\\S]*?Weather data by Open-Meteo\\.com"
+          message: "Add the same credit link to the About screen."
+    hints:
+      - "Link works for web addresses too: on a phone it opens the browser."
+      - "Each file needs its own import { Link } from 'expo-router'."
+      - "marginTop: 'auto' pushes an item to the bottom of its column."
+    solution: |
+      ```tsx
+      <Link href="https://open-meteo.com/" style={styles.credit}>
+        Weather data by Open-Meteo.com
+      </Link>
+      ```
+    success: You've finished Level 3! Your app has several screens, live data from the internet, loading and error handling, saved favourites, and proper credit for its data.
+    links:
+      - title: "Open-Meteo licence"
+        url: https://open-meteo.com/en/licence
+        kind: docs
+        source: Open-Meteo
+        checked: "2026-12-20"
+
+quiz:
+  - question: When do you use router.push instead of Link?
+    options:
+      - When your code decides to change screen, for example after a search
+      - Never, they're the same
+      - Only on Android
+    answer: 0
+    explanation: Link is something people tap; router.push changes screen from your own code.
+  - question: Why does the home screen use useFocusEffect instead of useEffect?
+    options:
+      - useFocusEffect runs every time the screen comes back into view
+      - useEffect doesn't work in Expo Router
+      - It's faster
+    answer: 0
+    explanation: When you press back, the home screen was already open, so useEffect doesn't run again, but useFocusEffect does.
+  - question: Why add "Weather data by Open-Meteo.com"?
+    options:
+      - The data's licence (CC BY 4.0) requires credit with a link
+      - It makes the app faster
+      - Expo requires it
+    answer: 0
+    explanation: Free data and assets often come with licences. Following them is part of professional development.
+
+links:
+  - title: "Open-Meteo licence"
+    url: https://open-meteo.com/en/licence
+    kind: docs
+    source: Open-Meteo
+    checked: "2026-12-20"
