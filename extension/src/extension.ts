@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { runCheck, type CheckResult } from "@appforge/checker";
+import { explainError, runCheck, type CheckResult } from "@appforge/checker";
 import { checkPaths } from "@appforge/lesson-schema";
 import { loadLessons, ProgressStore, type BuiltLesson, type LessonProgress } from "./lessons";
 import {
@@ -262,6 +262,36 @@ export class Course {
     await runMyApp(this.root);
   }
 
+  /** Explains an error the learner selected in the editor or copied (for example from the terminal). */
+  async explainAnError(fromTerminal = false) {
+    // From the terminal's right-click menu: copy the terminal's selection first.
+    if (fromTerminal) await vscode.commands.executeCommand("workbench.action.terminal.copySelection");
+    const editor = vscode.window.activeTextEditor;
+    const selected = !fromTerminal && editor && !editor.selection.isEmpty ? editor.document.getText(editor.selection) : "";
+    let text = selected || (await vscode.env.clipboard.readText());
+    if (!text.trim()) {
+      text =
+        (await vscode.window.showInputBox({
+          title: "AppForge: Explain an error",
+          prompt: "Paste the error message here (select it in the terminal, copy with Ctrl+C or Cmd+C, then paste).",
+          ignoreFocusOut: true,
+        })) ?? "";
+    }
+    if (!text.trim()) return;
+    const ex = explainError(text);
+    if (!ex) {
+      void vscode.window.showInformationMessage(
+        "AppForge doesn't recognise this error yet. Read the first line that says Error, and look at the file and line number it mentions. The lesson's \"Still stuck?\" links can help too.",
+        { modal: true, detail: text.trim().slice(0, 400) }
+      );
+      return;
+    }
+    void vscode.window.showInformationMessage(`${ex.title}${ex.where ? ` (${ex.where})` : ""}`, {
+      modal: true,
+      detail: `${ex.help}\n\nThe error said:\n${ex.original}`,
+    });
+  }
+
   async quizDone() {
     const c = this.current();
     if (!c) return;
@@ -333,6 +363,8 @@ export async function activate(ctx: vscode.ExtensionContext) {
     vscode.commands.registerCommand("appforge.checkSetup", () => course.checkSetup()),
     vscode.commands.registerCommand("appforge.runApp", () => course.runApp()),
     vscode.commands.registerCommand("appforge.restartStep", () => course.restartStep()),
+    vscode.commands.registerCommand("appforge.explainError", () => course.explainAnError()),
+    vscode.commands.registerCommand("appforge.explainTerminalError", () => course.explainAnError(true)),
     vscode.workspace.onDidChangeWorkspaceFolders(async () => {
       course.root = await findPracticeFolder();
       await course.updateAppFolders();

@@ -8,7 +8,7 @@ steps:
     check:
       type: toolVersion
       tool: node
-      min: "22.13.0"
+      min: "22.18.0"
     hints:
       - On the download page, make sure the version says LTS and the operating system matches your computer, then download the installer (.msi on Windows, .pkg on Mac).
       - "If you installed it but the check still fails: close VS Code completely (File → Exit on Windows, Cmd+Q on Mac), then open it again. Closing just the window isn't enough."

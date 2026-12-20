@@ -1,0 +1,222 @@
+steps:
+  - id: run-and-change
+    title: Run a file, then change it
+    task: |
+      Open a terminal and run the starter file:
+
+      ```
+      cd level-1
+      node variables.ts
+      ```
+
+      It prints `Hello from TypeScript!`. Now open **`level-1/variables.ts`**, change the message to introduce yourself, like `Hello, I'm Ama!`, save, and run it again.
+    focus:
+      path: level-1/variables.ts
+      line: 6
+    check:
+      type: runOutput
+      path: level-1/variables.ts
+      expect:
+        - pattern: "Hello, I'm \\S+"
+          describe: "a line like Hello, I'm Ama!"
+    hints:
+      - "If the terminal says it can't find the file, run cd level-1 first. The prompt should end with level-1."
+      - "Change only the words inside the quotes on the console.log line. Keep the quotes and brackets."
+      - "Save, then run node variables.ts again. The terminal should show your new message."
+    solution: |
+      ```ts
+      console.log("Hello, I'm Ama!");
+      ```
+    success: You changed a program and ran it. That's the loop you'll repeat thousands of times.
+    links:
+      - title: "JavaScript fundamentals"
+        url: https://developer.mozilla.org/en-US/curriculum/core/javascript-fundamentals/
+        kind: docs
+        source: MDN Web Docs
+        checked: "2026-12-20"
+
+  - id: const-name
+    title: Store your name in a variable
+    task: |
+      Under your hello line, create a variable called `name` that holds your name, and print it:
+
+      ```ts
+      const name = "Ama";
+      console.log("My name is " + name);
+      ```
+
+      Save and run.
+    focus:
+      path: level-1/variables.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/variables.ts
+          pattern: "const\\s+name\\s*=\\s*[\"'`]"
+          message: "I can't find const name = \"...\"; in variables.ts. Create it with const, the name name, an = and your name in quotes."
+        - type: runOutput
+          path: level-1/variables.ts
+          expect:
+            - pattern: "My name is \\S+"
+              describe: "a line like My name is Ama"
+    hints:
+      - "A variable is created with const, then its name, then =, then its value: const name = \"Ama\";"
+      - "Text values need quotes. Variable names don't: \"My name is \" + name joins the text and the value."
+      - "Put both lines below your hello line, save, and run node variables.ts."
+    solution: |
+      ```ts
+      const name = "Ama";
+      console.log("My name is " + name);
+      ```
+    success: "Your program now remembers something. Change \"Ama\" and both places that use name change too."
+    links:
+      - title: "Learn JavaScript for beginners"
+        url: https://www.freecodecamp.org/news/learn-javascript-for-beginners/
+        kind: article
+        source: freeCodeCamp
+        checked: "2026-12-20"
+
+  - id: numbers
+    title: Do a sum
+    task: |
+      Work out a 15% tip on a bill of 62.40. Add:
+
+      ```ts
+      const bill = 62.4;
+      const tipPercent = 15;
+      const tip = bill * tipPercent / 100;
+      console.log("Tip:", tip);
+      ```
+
+      Save and run. Don't worry if you see lots of decimals: the lesson explains why.
+    focus:
+      path: level-1/variables.ts
+    check:
+      type: runOutput
+      path: level-1/variables.ts
+      expect:
+        - pattern: "Tip:?\\s*9\\.36"
+          describe: "a line starting Tip: 9.36"
+    hints:
+      - "Numbers don't have quotes: 62.4, not \"62.4\"."
+      - "* means multiply and / means divide, so bill * tipPercent / 100 is 15% of the bill."
+      - "console.log(\"Tip:\", tip) prints the word and the number with a space between them."
+    solution: |
+      ```ts
+      const bill = 62.4;
+      const tipPercent = 15;
+      const tip = bill * tipPercent / 100;
+      console.log("Tip:", tip);
+      ```
+    success: Your program did maths. Every app that deals with money, scores or distances does this.
+    links:
+      - title: "JavaScript fundamentals"
+        url: https://developer.mozilla.org/en-US/curriculum/core/javascript-fundamentals/
+        kind: docs
+        source: MDN Web Docs
+        checked: "2026-12-20"
+
+  - id: let-total
+    title: A value that changes
+    task: |
+      Make a `total` that starts as the bill, then add the tip to it. Because it changes, use `let`:
+
+      ```ts
+      let total = bill;
+      total = total + tip;
+      console.log("Total: " + total.toFixed(2));
+      ```
+
+      `.toFixed(2)` shows exactly two decimals, like money.
+    focus:
+      path: level-1/variables.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/variables.ts
+          pattern: "let\\s+total\\s*="
+          message: "Create total with let (not const), because its value changes: let total = bill;"
+        - type: runOutput
+          path: level-1/variables.ts
+          expect:
+            - pattern: "Total: 71\\.76"
+              describe: "a line Total: 71.76"
+    hints:
+      - "let total = bill; makes total start with the same value as bill."
+      - "total = total + tip; means: take total, add tip, and put the result back in total."
+      - "If you see \"Assignment to constant variable\", you used const for total. Change it to let."
+    solution: |
+      ```ts
+      let total = bill;
+      total = total + tip;
+      console.log("Total: " + total.toFixed(2));
+      ```
+    success: const for things that stay the same, let for things that change. You'll use both everywhere.
+    links: []
+
+  - id: template-string
+    title: Build a sentence with a template string
+    task: |
+      Print one sentence that uses both your `name` and the `total`, using a **template string** (backticks and `${ }`):
+
+      ```ts
+      console.log(`${name} owes ${total.toFixed(2)}`);
+      ```
+
+      The backtick key is usually at the top left of the keyboard, under Esc.
+    focus:
+      path: level-1/variables.ts
+    check:
+      type: all
+      checks:
+        - type: fileContains
+          path: level-1/variables.ts
+          text: "${"
+          message: "Use a template string: text between backticks with values inside ${ }, like `${name} owes ${total.toFixed(2)}`."
+        - type: runOutput
+          path: level-1/variables.ts
+          expect:
+            - pattern: "\\S+ owes 71\\.76"
+              describe: "a line like Ama owes 71.76"
+    hints:
+      - "Template strings use backticks ` (not quote marks ' or \")."
+      - "Inside them, ${name} is replaced by the value of name."
+      - "If you see ${name} printed literally, you used quote marks instead of backticks."
+    solution: |
+      ```ts
+      console.log(`${name} owes ${total.toFixed(2)}`);
+      ```
+    success: Template strings make readable messages. Apps build almost all their on-screen text this way.
+    links: []
+
+quiz:
+  - question: When should you use let instead of const?
+    options:
+      - When the value will change later
+      - When the value is text
+      - Always
+    answer: 0
+    explanation: Use const by default. Use let only when the variable gets a new value later, like a running total.
+  - question: What's the difference between "15" and 15?
+    options:
+      - There is none
+      - "\"15\" is text (a string); 15 is a number you can do maths with"
+      - "\"15\" is bigger"
+    answer: 1
+    explanation: Quotes make a string. Without quotes it's a number, and you can add, multiply and so on.
+  - question: What does total.toFixed(2) do?
+    options:
+      - Rounds total to a whole number
+      - Shows total with exactly two decimals, as text
+      - Fixes bugs in total
+    answer: 1
+    explanation: toFixed(2) turns the number into text with two decimals, which is how money is usually shown.
+
+links:
+  - title: "Learn JavaScript: full course for beginners (video)"
+    url: https://www.freecodecamp.org/news/learn-javascript-full-course/
+    kind: video
+    source: freeCodeCamp
+    checked: "2026-12-20"

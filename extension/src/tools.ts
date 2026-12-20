@@ -29,8 +29,8 @@ export interface SetupItem {
   link: { title: string; url: string };
 }
 
-/** Node 22.13+ (or newer major) is what the current Expo SDK needs. */
-export const NODE_MIN = "22.13.0";
+/** Node 22.18+ runs .ts files directly (Level 1) and meets the current Expo SDK requirement. */
+export const NODE_MIN = "22.18.0";
 
 export async function setupReport(): Promise<SetupItem[]> {
   const [node, npm, git] = await Promise.all([toolVersion("node"), toolVersion("npm"), toolVersion("git")]);

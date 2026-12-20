@@ -97,6 +97,8 @@ export class LessonView implements vscode.WebviewViewProvider {
         return c.checkSetup();
       case "runApp":
         return c.runApp();
+      case "explainError":
+        return c.explainAnError();
       case "quizDone":
         return c.quizDone();
       case "chooseLesson":

@@ -1,0 +1,146 @@
+steps:
+  - id: quantity
+    title: Add a typed number
+    task: |
+      Open **`level-1/types.ts`**. Below the `console.log` line, add a typed variable for how many coffees were ordered, and print the total price:
+
+      ```ts
+      const quantity: number = 3;
+      console.log("Total: " + (price * quantity).toFixed(2));
+      ```
+
+      Save and run `node types.ts` in the `level-1` folder.
+    focus:
+      path: level-1/types.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/types.ts
+          pattern: "quantity\\s*:\\s*number\\s*="
+          message: "Give quantity a type label: const quantity: number = 3;"
+        - type: runOutput
+          path: level-1/types.ts
+          expect:
+            - pattern: "Total: 13\\.50"
+              describe: "a line Total: 13.50"
+    hints:
+      - "The type label goes between the name and the =: const quantity: number = 3;"
+      - "The brackets around price * quantity make the multiplication happen first, before .toFixed(2)."
+      - "4.5 × 3 = 13.5, and toFixed(2) shows it as 13.50."
+    solution: |
+      ```ts
+      const quantity: number = 3;
+      console.log("Total: " + (price * quantity).toFixed(2));
+      ```
+    success: Typed and correct. VS Code now knows quantity is always a number.
+    links:
+      - title: "Everyday Types"
+        url: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
+        kind: docs
+        source: TypeScript Handbook
+        checked: "2026-12-20"
+
+  - id: type-error
+    title: Make a type error, then fix it
+    task: |
+      Add this line, on purpose with the wrong kind of value:
+
+      ```ts
+      const tableNumber: number = "twelve";
+      ```
+
+      1. Save. VS Code underlines `tableNumber` in red. **Hover over it** and read the message.
+      2. Fix it: change `"twelve"` to the number `12` (no quotes).
+      3. Print it: `console.log("Table " + tableNumber);`
+
+      Save and run.
+    focus:
+      path: level-1/types.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/types.ts
+          pattern: "tableNumber\\s*:\\s*number\\s*=\\s*\\d+"
+          message: "tableNumber should be the number 12 without quotes: const tableNumber: number = 12;"
+        - type: runOutput
+          path: level-1/types.ts
+          expect:
+            - pattern: "Table:? 12"
+              describe: "a line Table 12"
+    hints:
+      - "The red line appears under the name of the variable. Hover over it for a second and a box with the message appears."
+      - "Numbers never have quotes. \"twelve\" and \"12\" are both strings; 12 is a number."
+      - "Notice that node types.ts would have run even with the mistake. That's why the red lines matter."
+    solution: |
+      ```ts
+      const tableNumber: number = 12;
+      console.log("Table " + tableNumber);
+      ```
+    success: You read a type error and fixed it. TypeScript catches mistakes like this all day long.
+    links:
+      - title: "Everyday Types"
+        url: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
+        kind: docs
+        source: TypeScript Handbook
+        checked: "2026-12-20"
+
+  - id: boolean
+    title: Flip a boolean
+    task: |
+      The coffee has been paid for. Change `paid` from `false` to `true`, save, and run. The first line printed should now end in `true`.
+    focus:
+      path: level-1/types.ts
+      line: 7
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/types.ts
+          pattern: "paid\\s*:\\s*boolean\\s*=\\s*true"
+          message: "Set paid to true (no quotes): const paid: boolean = true;"
+        - type: runOutput
+          path: level-1/types.ts
+          expect:
+            - pattern: "Coffee 4\\.5 true"
+              describe: "the first line Coffee 4.5 true"
+    hints:
+      - "Booleans are written true or false, with no quotes."
+      - "\"true\" in quotes would be a string, and VS Code would underline it in red."
+      - "Change only the word false on line 7 to true."
+    solution: |
+      ```ts
+      const paid: boolean = true;
+      ```
+    success: Booleans answer yes/no questions. Next lesson, your code will make decisions with them.
+    links: []
+
+quiz:
+  - question: Which of these is a boolean?
+    options:
+      - "\"yes\""
+      - "true"
+      - "1"
+    answer: 1
+    explanation: Booleans are exactly true or false, with no quotes. "yes" is a string and 1 is a number.
+  - question: Does node types.ts stop you running code with a type error?
+    options:
+      - Yes, it refuses to run
+      - No. It runs anyway, so watch for VS Code's red underlines
+    answer: 1
+    explanation: Node.js only removes the type labels and runs the code. Checking types is VS Code's job (and later, the tsc tool's).
+  - question: Where does the type label go?
+    options:
+      - "const price: number = 4.5;"
+      - "const number price = 4.5;"
+      - "const price = number 4.5;"
+    answer: 0
+    explanation: Name, colon, type, then the equals sign and the value.
+
+links:
+  - title: "Everyday Types"
+    url: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
+    kind: docs
+    source: TypeScript Handbook
+    checked: "2026-12-20"

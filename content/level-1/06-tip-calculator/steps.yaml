@@ -1,0 +1,150 @@
+steps:
+  - id: format-money
+    title: Fix formatMoney
+    task: |
+      Run the starter first (`node tip-calculator.ts`) and look at what's wrong.
+
+      Then make **`formatMoney`** return the amount with exactly two decimals. The first line should become `Bill: 62.40`.
+    focus:
+      path: level-1/tip-calculator.ts
+      line: 12
+    check:
+      type: runOutput
+      path: level-1/tip-calculator.ts
+      expect:
+        - pattern: "Bill: 62\\.40"
+          describe: "Bill: 62.40"
+    hints:
+      - "You used a method in Level 1 that shows a number with two decimals."
+      - "Replace String(amount) with something that uses .toFixed(2)."
+      - "return amount.toFixed(2);"
+    solution: |
+      ```ts
+      function formatMoney(amount: number): string {
+        return amount.toFixed(2);
+      }
+      ```
+    success: One function fixed, and every line of the receipt now uses two decimals.
+    links: []
+
+  - id: calculate-tip
+    title: Fix calculateTip
+    task: |
+      Make **`calculateTip`** return `percent` % of the `bill`. The receipt should then show the right tip and total:
+
+      ```
+      Tip (15%): 9.36
+      Total: 71.76
+      ```
+    focus:
+      path: level-1/tip-calculator.ts
+      line: 17
+    check:
+      type: runOutput
+      path: level-1/tip-calculator.ts
+      expect:
+        - pattern: "Tip \\(15%\\): 9\\.36"
+          describe: "Tip (15%): 9.36"
+        - pattern: "Total: 71\\.76"
+          describe: "Total: 71.76"
+    hints:
+      - "You wrote this exact function in Lesson 4 (Functions)."
+      - "A percentage of something is: something × percent ÷ 100."
+      - "return bill * percent / 100;"
+    solution: |
+      ```ts
+      function calculateTip(bill: number, percent: number): number {
+        return bill * percent / 100;
+      }
+      ```
+    success: The total is right, because the total uses your tip.
+    links: []
+
+  - id: split-bill
+    title: Fix splitBill
+    task: |
+      Make **`splitBill`** return how much each person pays when the total is shared equally. The last line should be:
+
+      ```
+      Each of 3 people pays: 23.92
+      ```
+    focus:
+      path: level-1/tip-calculator.ts
+      line: 22
+    check:
+      type: runOutput
+      path: level-1/tip-calculator.ts
+      expect:
+        - pattern: "Each of 3 people pays: 23\\.92"
+          describe: "Each of 3 people pays: 23.92"
+    hints:
+      - "Sharing equally means dividing."
+      - "Divide the total by the number of people."
+      - "return total / people;"
+    solution: |
+      ```ts
+      function splitBill(total: number, people: number): number {
+        return total / people;
+      }
+      ```
+    success: The whole receipt is correct. Run it and compare it with the comment at the top of the file.
+    links: []
+
+  - id: new-feature
+    title: Add a feature
+    task: |
+      Customers want to compare. At the very end of the file, add a line that shows what the total would be **with a 20% tip**, reusing your functions:
+
+      ```ts
+      console.log("With a 20% tip: " + formatMoney(bill + calculateTip(bill, 20)));
+      ```
+
+      Then experiment: change `bill`, `percent` and `people`, and check the receipt still makes sense. **Set them back** to 62.4, 15 and 3 before you press Check my work.
+    focus:
+      path: level-1/tip-calculator.ts
+    check:
+      type: runOutput
+      path: level-1/tip-calculator.ts
+      expect:
+        - pattern: "20% tip: 74\\.88"
+          describe: "With a 20% tip: 74.88"
+        - pattern: "Each of 3 people pays: 23\\.92"
+          describe: "the original receipt, still with 62.4, 15% and 3 people"
+    hints:
+      - "This is one new console.log line at the bottom of the file."
+      - "calculateTip(bill, 20) gives the 20% tip; add it to bill for the total."
+      - "If the check fails on the last line, set bill back to 62.4, percent to 15 and people to 3."
+    solution: |
+      ```ts
+      console.log("With a 20% tip: " + formatMoney(bill + calculateTip(bill, 20)));
+      ```
+    success: You finished Level 1! You can now write variables, types, decisions, functions, lists and objects. In Level 2 you'll put this on a real app screen.
+    links:
+      - title: "Learn JavaScript: full course for beginners (video)"
+        url: https://www.freecodecamp.org/news/learn-javascript-full-course/
+        kind: video
+        source: freeCodeCamp
+        checked: "2026-12-20"
+
+quiz:
+  - question: Why fix one function at a time and run after each?
+    options:
+      - It's faster to type
+      - If something breaks, you know exactly which change caused it
+      - Node.js can only run one function
+    answer: 1
+    explanation: Small steps with a run after each make mistakes easy to find. Professional developers work this way too.
+  - question: The total uses calculateTip. If calculateTip is wrong, what else is wrong?
+    options:
+      - Only the tip line
+      - The tip, the total and the split, since they all depend on it
+      - Nothing else
+    answer: 1
+    explanation: Functions build on each other. A mistake early on flows into every result that uses it.
+
+links:
+  - title: "Learn JavaScript for beginners"
+    url: https://www.freecodecamp.org/news/learn-javascript-for-beginners/
+    kind: article
+    source: freeCodeCamp
+    checked: "2026-12-20"

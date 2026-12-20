@@ -96,7 +96,7 @@ test("common Level 0 mistakes get specific help", async () => {
 
   // Node too old.
   r = await runCheck(step("install-node", "install").check, memoryFolder({}, { node: "v20.18.0" }));
-  assert.match(r.message, /needs 22.13.0 or newer/);
+  assert.match(r.message, /needs 22.18.0 or newer/);
 
   // Deleted the </Text> and didn't fix it.
   const broken = APP.replace("</Text>", "") + "\n// I fixed my first error";

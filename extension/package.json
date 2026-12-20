@@ -2,7 +2,7 @@
   "name": "appforge",
   "displayName": "AppForge: Learn to Build Mobile Apps",
   "description": "A free course inside VS Code that teaches you to build mobile apps from scratch. It explains each idea, tells you what to do, checks your work and gives hints.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "k-sammy99",
   "license": "MIT",
   "private": true,
@@ -93,6 +93,16 @@
         "command": "appforge.restartStep",
         "title": "Start This Step Over",
         "category": "AppForge"
+      },
+      {
+        "command": "appforge.explainError",
+        "title": "Explain an Error",
+        "category": "AppForge"
+      },
+      {
+        "command": "appforge.explainTerminalError",
+        "title": "AppForge: Explain This Error",
+        "enablement": "terminalFocus"
       }
     ],
     "keybindings": [
@@ -121,7 +131,28 @@
           }
         ]
       }
-    ]
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "appforge.explainError",
+          "when": "editorHasSelection",
+          "group": "9_appforge"
+        }
+      ],
+      "terminal/context": [
+        {
+          "command": "appforge.explainTerminalError",
+          "group": "9_appforge"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "appforge.explainTerminalError",
+          "when": "false"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "node esbuild.mjs",
@@ -136,5 +167,10 @@
     "@types/vscode": "~1.90.0",
     "@vscode/vsce": "^3.2.0",
     "esbuild": "^0.24.0"
+  },
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0b1426",
+    "theme": "dark"
   }
 }

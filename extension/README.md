@@ -9,6 +9,8 @@ A **free** course inside VS Code that takes you from never having coded to build
 - **Start this step over:** puts your files back to how they were when the step began. New files are moved to a `.appforge-trash` folder, never deleted.
 - **Check my setup:** shows whether Node.js, npm and Git are installed, with links to fix anything missing.
 - **Run my app:** starts your app in one click, ready for your browser or phone.
+- **Explain an error:** copy an error message (or right-click it in the terminal) and AppForge explains it in plain words.
+- **Checks that run your code:** from Level 1, AppForge runs your program and tells you exactly what it printed versus what was expected.
 - **Private:** your progress stays on your computer. No account, no tracking.
 
 ## Get started
@@ -30,6 +32,6 @@ Commands (press `Ctrl+Shift+P` / `Cmd+Shift+P` and type "AppForge"): **Start Lea
 | 4 | Accounts, databases, testing, Git | Habit tracker |
 | 5 | Performance, security, publishing | Your own app, in the stores |
 
-Lessons are being added level by level. This is an early version: all of Level 0 (5 lessons) is ready.
+Lessons are being added level by level. This is an early version: Levels 0 and 1 (11 lessons) are ready.
 
 Website, source code and issue tracker: https://github.com/K-Sammy99/appforge. AppForge is open source (MIT) and lesson text is CC BY 4.0.

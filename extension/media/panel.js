@@ -193,6 +193,7 @@
     return `<footer>
       <button class="link" data-action="chooseLesson">All lessons</button>
       <button class="link" data-action="checkSetup">Check my setup</button>
+      <button class="link" data-action="explainError" title="Copy an error message, then click here">Explain an error</button>
       ${state.hasApp ? `<button class="link" data-action="runApp">▶ Run my app</button>` : ""}
     </footer>`;
   }

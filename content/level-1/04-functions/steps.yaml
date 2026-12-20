@@ -1,0 +1,165 @@
+steps:
+  - id: greet
+    title: Your first function
+    task: |
+      In **`level-1/functions.ts`**, write a function that makes a greeting, and call it twice:
+
+      ```ts
+      function greet(name: string): string {
+        return "Hello, " + name + "!";
+      }
+
+      console.log(greet("Ama"));
+      console.log(greet("Kofi"));
+      ```
+
+      Save and run `node functions.ts`. Try your own names.
+    focus:
+      path: level-1/functions.ts
+      line: 5
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/functions.ts
+          pattern: "function\\s+greet\\s*\\(\\s*name\\s*:\\s*string\\s*\\)"
+          message: "Write function greet(name: string): string { ... } with the parameter typed as a string."
+        - type: runOutput
+          path: level-1/functions.ts
+          expect:
+            - pattern: "Hello, [^\\n!]+!\\s*\\n\\s*Hello, [^\\n!]+!"
+              describe: "two greeting lines, like Hello, Ama! and Hello, Kofi!"
+    hints:
+      - "The function itself prints nothing. It returns text. console.log(greet(\"Ama\")) prints what it returns."
+      - "Check the brackets: ( ) around the parameter, { } around the body."
+      - "If nothing prints, you may have written the function but not called it. Add the two console.log lines below it."
+    solution: |
+      ```ts
+      function greet(name: string): string {
+        return "Hello, " + name + "!";
+      }
+
+      console.log(greet("Ama"));
+      console.log(greet("Kofi"));
+      ```
+    success: Write once, use many times. That's the point of functions.
+    links:
+      - title: "Everyday Types: functions"
+        url: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
+        kind: docs
+        source: TypeScript Handbook
+        checked: "2026-12-20"
+
+  - id: calculate-tip
+    title: A function that does maths
+    task: |
+      Write `calculateTip`, which takes a bill and a percentage and returns the tip. Then print two tips, each with two decimals:
+
+      ```ts
+      function calculateTip(bill: number, percent: number): number {
+        return bill * percent / 100;
+      }
+
+      console.log(calculateTip(62.4, 15).toFixed(2));
+      console.log(calculateTip(100, 20).toFixed(2));
+      ```
+    focus:
+      path: level-1/functions.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/functions.ts
+          pattern: "function\\s+calculateTip\\s*\\(\\s*bill\\s*:\\s*number\\s*,\\s*percent\\s*:\\s*number\\s*\\)"
+          message: "Write function calculateTip(bill: number, percent: number): number { ... } with both parameters typed as numbers."
+        - type: runOutput
+          path: level-1/functions.ts
+          expect:
+            - pattern: "^9\\.36$"
+              flags: m
+              describe: "a line 9.36"
+            - pattern: "^20\\.00$"
+              flags: m
+              describe: "a line 20.00"
+    hints:
+      - "Two parameters are separated by a comma: (bill: number, percent: number)."
+      - "The function body is one line: return bill * percent / 100;"
+      - "Call it with the bill first, then the percentage: calculateTip(62.4, 15)."
+    solution: |
+      ```ts
+      function calculateTip(bill: number, percent: number): number {
+        return bill * percent / 100;
+      }
+
+      console.log(calculateTip(62.4, 15).toFixed(2));
+      console.log(calculateTip(100, 20).toFixed(2));
+      ```
+    success: This exact function will power your tip calculator project.
+    links: []
+
+  - id: arrow
+    title: Write an arrow function
+    task: |
+      Add a short **arrow function** that formats money, and use it with `calculateTip`:
+
+      ```ts
+      const formatMoney = (amount: number): string => amount.toFixed(2);
+
+      console.log("Tip: " + formatMoney(calculateTip(62.4, 15)));
+      ```
+    focus:
+      path: level-1/functions.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/functions.ts
+          pattern: "const\\s+formatMoney\\s*=\\s*\\([^)]*\\)[^=]*=>"
+          message: "Write formatMoney as an arrow function: const formatMoney = (amount: number): string => amount.toFixed(2);"
+        - type: runOutput
+          path: level-1/functions.ts
+          expect:
+            - pattern: "Tip: 9\\.36"
+              describe: "a line Tip: 9.36"
+    hints:
+      - "An arrow function is stored in a const. The arrow => separates the inputs from the result."
+      - "formatMoney(calculateTip(62.4, 15)) runs calculateTip first, then passes its result to formatMoney."
+      - "If you see \"formatMoney is not defined\", the const formatMoney line must come before the line that uses it."
+    solution: |
+      ```ts
+      const formatMoney = (amount: number): string => amount.toFixed(2);
+
+      console.log("Tip: " + formatMoney(calculateTip(62.4, 15)));
+      ```
+    success: You combined two functions. Big programs are built by plugging small functions together like this.
+    links: []
+
+quiz:
+  - question: "In function calculateTip(bill: number, percent: number), what are bill and percent?"
+    options:
+      - The function's result
+      - Its parameters, the inputs
+      - Global variables
+    answer: 1
+    explanation: Parameters are the inputs a function receives. Their values come from the call, like calculateTip(62.4, 15).
+  - question: What does return do?
+    options:
+      - Prints a value
+      - Sends a value back to the code that called the function
+      - Restarts the function
+    answer: 1
+    explanation: return gives the result back. To see it, the caller can print it with console.log.
+  - question: Which is an arrow function?
+    options:
+      - "const double = (n: number): number => n * 2;"
+      - "function => double(n)"
+      - "const double: n * 2;"
+    answer: 0
+    explanation: An arrow function is stored in a const, with its inputs in brackets, then =>, then the result.
+
+links:
+  - title: "Learn JavaScript for beginners"
+    url: https://www.freecodecamp.org/news/learn-javascript-for-beginners/
+    kind: article
+    source: freeCodeCamp
+    checked: "2026-12-20"

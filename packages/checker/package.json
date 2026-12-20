@@ -9,5 +9,9 @@
   "types": "src/index.ts",
   "dependencies": {
     "@appforge/lesson-schema": "0.1.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./runner": "./src/runner.ts"
   }
 }

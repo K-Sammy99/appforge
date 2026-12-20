@@ -22,7 +22,7 @@ Node.js comes with **npm**, the Node Package Manager. Think of npm as an app sto
 
 ## Which version?
 
-The Node.js website offers an **LTS** version. LTS means *Long-Term Support*: it's the stable version that gets fixes for years. **Always choose LTS.** This course needs Node.js **22.13 or newer**, and any current LTS is newer than that.
+The Node.js website offers an **LTS** version. LTS means *Long-Term Support*: it's the stable version that gets fixes for years. **Always choose LTS.** This course needs Node.js **22.18 or newer**, and any current LTS is newer than that.
 
 ## Installing
 

@@ -1,0 +1,167 @@
+steps:
+  - id: if-else
+    title: Your first if / else
+    task: |
+      In **`level-1/decisions.ts`**, under the comment, add:
+
+      ```ts
+      if (tipPercent >= 20) {
+        console.log("Generous tip!");
+      } else {
+        console.log("Thanks!");
+      }
+      ```
+
+      Save and run `node decisions.ts`. With a 15% tip, which message do you get?
+    focus:
+      path: level-1/decisions.ts
+      line: 7
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/decisions.ts
+          pattern: "if\\s*\\([^)]*\\)\\s*\\{[\\s\\S]*\\}\\s*else"
+          message: "I can't find an if (...) { ... } else { ... } in decisions.ts. Check the round and curly brackets match the example."
+        - type: runOutput
+          path: level-1/decisions.ts
+          expect:
+            - pattern: "Thanks!|Generous tip!|small tip"
+              describe: "Thanks! (with a 15% tip, the else block runs)"
+    hints:
+      - "The condition goes in round brackets ( ). The code to run goes in curly brackets { }."
+      - "Every { needs a matching }. If you see \"Unexpected end of input\", one is missing."
+      - "15 >= 20 is false, so the program skips the first block and runs the else block."
+    solution: |
+      ```ts
+      if (tipPercent >= 20) {
+        console.log("Generous tip!");
+      } else {
+        console.log("Thanks!");
+      }
+      ```
+    success: Your program made a decision. 15 isn't 20 or more, so it chose the else block.
+    links:
+      - title: "JavaScript fundamentals"
+        url: https://developer.mozilla.org/en-US/curriculum/core/javascript-fundamentals/
+        kind: docs
+        source: MDN Web Docs
+        checked: "2026-12-20"
+
+  - id: else-if
+    title: Add a third choice with else if
+    task: |
+      Add an `else if` between the two blocks, for small tips:
+
+      ```ts
+      } else if (tipPercent < 10) {
+        console.log("That's a small tip.");
+      } else {
+      ```
+
+      Then change `tipPercent` at the top to `5`, save and run.
+    focus:
+      path: level-1/decisions.ts
+    check:
+      type: all
+      checks:
+        - type: fileContains
+          path: level-1/decisions.ts
+          text: "else if"
+          message: "Add an else if (tipPercent < 10) { ... } block between your if block and your else block."
+        - type: runOutput
+          path: level-1/decisions.ts
+          expect:
+            - pattern: "small tip"
+              describe: "That's a small tip. (after setting tipPercent to 5)"
+    hints:
+      - "The else if goes after the closing } of the if block, before else."
+      - "Don't forget to change let tipPercent: number = 15; to 5."
+      - "Read your code top to bottom: is 5 >= 20? No. Is 5 < 10? Yes, so that block runs."
+    solution: |
+      ```ts
+      let tipPercent: number = 5;
+
+      if (tipPercent >= 20) {
+        console.log("Generous tip!");
+      } else if (tipPercent < 10) {
+        console.log("That's a small tip.");
+      } else {
+        console.log("Thanks!");
+      }
+      ```
+    success: Three choices, checked from the top. Try 25 and 15 too, and predict the message before you run it.
+    links: []
+
+  - id: equals
+    title: Check for an exact value with ===
+    task: |
+      Below your first if/else, add a second decision that checks for **exactly** zero:
+
+      ```ts
+      if (tipPercent === 0) {
+        console.log("No tip this time.");
+      } else {
+        console.log("Tip added: " + tipPercent + "%");
+      }
+      ```
+
+      Save and run.
+    focus:
+      path: level-1/decisions.ts
+    check:
+      type: all
+      checks:
+        - type: fileContains
+          path: level-1/decisions.ts
+          text: "==="
+          message: "Compare with three equals signs: tipPercent === 0"
+        - type: runOutput
+          path: level-1/decisions.ts
+          expect:
+            - pattern: "Tip added: 5%"
+              describe: "Tip added: 5%"
+    hints:
+      - "=== (three) compares. = (one) stores a value. if (tipPercent = 0) would change tipPercent instead of checking it."
+      - "This is a separate if, after the closing } of your first decision."
+      - "tipPercent is 5, so tipPercent === 0 is false and the else block prints Tip added: 5%."
+    solution: |
+      ```ts
+      if (tipPercent === 0) {
+        console.log("No tip this time.");
+      } else {
+        console.log("Tip added: " + tipPercent + "%");
+      }
+      ```
+    success: You can now make your code react to any situation. Apps are built from thousands of decisions like these.
+    links: []
+
+quiz:
+  - question: What does === do?
+    options:
+      - Stores a value in a variable
+      - Checks whether two values are exactly equal
+      - Adds two numbers
+    answer: 1
+    explanation: One = stores a value; three === compare two values and give true or false.
+  - question: With tipPercent = 25, what does the lesson's if / else if / else print?
+    options:
+      - Generous tip!
+      - That's a small tip.
+      - Thanks!
+    answer: 0
+    explanation: The first condition, 25 >= 20, is true, so that block runs and the rest are skipped.
+  - question: When does an else block run?
+    options:
+      - Always
+      - Only when none of the conditions above it were true
+      - Before the if
+    answer: 1
+    explanation: else is the fallback. It runs only when every condition above it was false.
+
+links:
+  - title: "Learn JavaScript: full course for beginners (video)"
+    url: https://www.freecodecamp.org/news/learn-javascript-full-course/
+    kind: video
+    source: freeCodeCamp
+    checked: "2026-12-20"

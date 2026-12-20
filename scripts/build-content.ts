@@ -20,7 +20,9 @@ import {
   type Lesson,
   type Link,
 } from "@appforge/lesson-schema";
-import { memoryFolder, runCheck } from "@appforge/checker";
+import { diskFolder, runCheck } from "@appforge/checker";
+import { mkdtemp, rm, writeFile, mkdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT = path.join(ROOT, "content");
@@ -71,10 +73,22 @@ export async function loadLessons(contentDir = CONTENT): Promise<{ lessons: Less
           ids.add(s.id);
         }
         // A fresh practice folder must not already pass a step, or the step teaches nothing.
-        const fresh = memoryFolder(starter);
-        for (const s of lesson.steps) {
-          if ((await runCheck(s.check, fresh)).passed)
-            errors.push(`${where}: step "${s.id}" already passes with only the starter files`);
+        // If the lesson has a solution/ folder, the finished files must pass every step.
+        await withFiles(starter, async (dir) => {
+          for (const s of lesson.steps) {
+            if ((await runCheck(s.check, diskFolder(dir))).passed)
+              errors.push(`${where}: step "${s.id}" already passes with only the starter files`);
+          }
+        });
+        const solution = await readTree(path.join(dir, "solution"));
+        if (Object.keys(solution).length) {
+          await withFiles({ ...starter, ...solution }, async (sdir) => {
+            const tools = { node: "v26.0.0", npm: "11.0.0", git: "git version 2.50.0" };
+            for (const s of lesson.steps) {
+              const r = await runCheck(s.check, diskFolder(sdir, tools));
+              if (!r.passed) errors.push(`${where}: the solution doesn't pass step "${s.id}": ${r.message}`);
+            }
+          });
         }
         lessons.push(lesson);
       } catch (e) {
@@ -92,6 +106,20 @@ export async function loadLessons(contentDir = CONTENT): Promise<{ lessons: Less
   }
   lessons.sort((a, b) => a.level - b.level || a.order - b.order);
   return { lessons, errors };
+}
+
+async function withFiles(files: Record<string, string>, fn: (dir: string) => Promise<void>) {
+  const dir = await mkdtemp(path.join(tmpdir(), "appforge-lesson-"));
+  try {
+    for (const [rel, text] of Object.entries(files)) {
+      const full = path.join(dir, ...rel.split("/"));
+      await mkdir(path.dirname(full), { recursive: true });
+      await writeFile(full, text);
+    }
+    await fn(dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 function issues(where: string, err: { issues: { path: (string | number)[]; message: string }[] }): string[] {
@@ -220,6 +248,23 @@ export function courseIndexPage(lessons: Lesson[]): string {
   return parts.join("\n");
 }
 
+export async function glossaryPage(): Promise<string> {
+  const raw = parseYaml(await fs.readFile(path.join(CONTENT, "glossary.yaml"), "utf8")) as { term: string; meaning: string }[];
+  const items = [...raw].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
+  const esc = (t: string) => t.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return [
+    "---",
+    "title: Glossary",
+    "description: Plain-language meanings of the words used in the AppForge course.",
+    "---",
+    "",
+    "New words, explained simply. Use your browser's find (Ctrl+F or Cmd+F) to jump to one.",
+    "",
+    ...items.map((i) => `- **${esc(i.term)}**: ${esc(i.meaning)}`),
+    "",
+  ].join("\n");
+}
+
 async function writeOutputs(lessons: Lesson[]) {
   await fs.mkdir(path.dirname(OUT_JSON), { recursive: true });
   await fs.writeFile(OUT_JSON, JSON.stringify(lessons.map(toBuilt), null, 2));
@@ -234,6 +279,7 @@ async function writeOutputs(lessons: Lesson[]) {
     await fs.writeFile(path.join(dir, `${l.id}.md`), lessonPage(l));
   }
   await fs.writeFile(path.join(SITE_DOCS, "resources.md"), resourcesPage(lessons));
+  await fs.writeFile(path.join(SITE_DOCS, "glossary.md"), await glossaryPage());
 }
 
 async function main() {

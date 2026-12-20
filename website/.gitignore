@@ -3,3 +3,4 @@ dist/
 node_modules/
 src/content/docs/course/
 src/content/docs/resources.md
+src/content/docs/glossary.md

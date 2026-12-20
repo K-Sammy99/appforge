@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+- Level 1, TypeScript basics: Values and variables, Types, Making decisions, Functions, Lists and objects, and the Tip calculator project.
+- Checks can now run the learner's own .ts/.js file with Node.js and compare what it printed (no shell, 10-second limit, practice folder only).
+- Explain an Error: plain-language help for about 20 common errors, from the command palette, the editor's right-click menu or the terminal's.
+- Crashes during a check are explained automatically.
+- New icon. Node.js minimum raised to 22.18 (needed to run .ts files directly).
+
 ## 0.2.0
 - All of Level 0: The terminal, Install Node.js, Create your first app, Make it yours.
 - Check My Setup: finds Node.js, npm and Git, and explains how to fix anything missing.

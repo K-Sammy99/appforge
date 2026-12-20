@@ -28,6 +28,20 @@ export const TOOLS = ["node", "npm", "git"] as const;
 export const ToolSchema = z.enum(TOOLS);
 export type Tool = (typeof TOOLS)[number];
 
+/** One thing the learner's program must print. */
+export interface OutputExpectation {
+  /** Regular expression tested against everything the program printed. */
+  pattern: string;
+  flags?: string;
+  /** Plain words for the learner, e.g. "a line like Tip: 9.36". */
+  describe: string;
+}
+const OutputExpectationSchema: z.ZodType<OutputExpectation> = z.object({
+  pattern: z.string().min(1).refine(isValidRegex, { message: "Not a valid regular expression" }),
+  flags: z.string().regex(/^[imsu]*$/).optional(),
+  describe: z.string().min(1),
+});
+
 export type Check =
   | { type: "fileExists"; path: string; message?: string }
   | { type: "folderExists"; path: string; message?: string }
@@ -37,6 +51,7 @@ export type Check =
   | { type: "minLength"; path: string; chars: number; message?: string }
   | { type: "fileMissing"; path: string; message?: string }
   | { type: "toolVersion"; tool: Tool; min?: string; message?: string }
+  | { type: "runOutput"; path: string; expect: OutputExpectation[]; message?: string }
   | { type: "all"; checks: Check[]; message?: string };
 
 export const CheckSchema: z.ZodType<Check> = z.lazy(() =>
@@ -70,6 +85,12 @@ export const CheckSchema: z.ZodType<Check> = z.lazy(() =>
       type: z.literal("toolVersion"),
       tool: ToolSchema,
       min: z.string().regex(/^\d+\.\d+\.\d+$/, "Use a version like 22.13.0").optional(),
+      ...base,
+    }),
+    z.object({
+      type: z.literal("runOutput"),
+      path: RelativePath.refine((p) => /\.(ts|js)$/.test(p), { message: "runOutput can only run .ts or .js files" }),
+      expect: z.array(OutputExpectationSchema).min(1),
       ...base,
     }),
     z.object({ type: z.literal("all"), checks: z.array(CheckSchema).min(1), ...base }),

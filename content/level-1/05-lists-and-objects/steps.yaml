@@ -1,0 +1,182 @@
+steps:
+  - id: array
+    title: Make a list of bills
+    task: |
+      In **`level-1/lists.ts`**, make a typed array of three bills and print how many there are:
+
+      ```ts
+      const bills: number[] = [12.5, 30, 19.9];
+      console.log(bills.length + " bills");
+      ```
+
+      Save and run `node lists.ts`.
+    focus:
+      path: level-1/lists.ts
+      line: 5
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/lists.ts
+          pattern: "bills\\s*:\\s*number\\[\\]"
+          message: "Type the array as a list of numbers: const bills: number[] = [12.5, 30, 19.9];"
+        - type: runOutput
+          path: level-1/lists.ts
+          expect:
+            - pattern: "3 bills"
+              describe: "3 bills"
+    hints:
+      - "Arrays use square brackets [ ], with commas between the items."
+      - "number[] means \"a list of numbers\"."
+      - ".length tells you how many items are in the list."
+    solution: |
+      ```ts
+      const bills: number[] = [12.5, 30, 19.9];
+      console.log(bills.length + " bills");
+      ```
+    success: One variable, many values. Apps keep lists of messages, photos and products exactly like this.
+    links:
+      - title: "Everyday Types: arrays"
+        url: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
+        kind: docs
+        source: TypeScript Handbook
+        checked: "2026-12-20"
+
+  - id: loop
+    title: Print every bill with a loop
+    task: |
+      Add a `for...of` loop that prints each bill with two decimals:
+
+      ```ts
+      for (const bill of bills) {
+        console.log("Bill: " + bill.toFixed(2));
+      }
+      ```
+    focus:
+      path: level-1/lists.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/lists.ts
+          pattern: "for\\s*\\(\\s*const\\s+\\w+\\s+of\\s+bills\\s*\\)"
+          message: "Loop over the array with for (const bill of bills) { ... }"
+        - type: runOutput
+          path: level-1/lists.ts
+          expect:
+            - pattern: "Bill: 12\\.50[\\s\\S]*Bill: 30\\.00[\\s\\S]*Bill: 19\\.90"
+              describe: "three lines: Bill: 12.50, Bill: 30.00, Bill: 19.90"
+    hints:
+      - "Read it as: for each bill of the bills list, do what's in the { }."
+      - "bill (one) is the current item; bills (many) is the whole list."
+      - "The loop runs three times, once per item, so you get three lines."
+    solution: |
+      ```ts
+      for (const bill of bills) {
+        console.log("Bill: " + bill.toFixed(2));
+      }
+      ```
+    success: Three lines of output from three lines of code. With 1,000 bills it would still be three lines of code.
+    links: []
+
+  - id: sum
+    title: Add them all up
+    task: |
+      Use a second loop and a `let` to add up all the bills:
+
+      ```ts
+      let sum = 0;
+      for (const bill of bills) {
+        sum = sum + bill;
+      }
+      console.log("Sum: " + sum.toFixed(2));
+      ```
+    focus:
+      path: level-1/lists.ts
+    check:
+      type: runOutput
+      path: level-1/lists.ts
+      expect:
+        - pattern: "Sum: 62\\.40"
+          describe: "a line Sum: 62.40"
+    hints:
+      - "sum starts at 0 and grows each time round the loop."
+      - "Put console.log for the sum after the loop's closing }, or it prints three times."
+      - "12.5 + 30 + 19.9 = 62.4. Look familiar? It's the bill from your earlier lessons."
+    solution: |
+      ```ts
+      let sum = 0;
+      for (const bill of bills) {
+        sum = sum + bill;
+      }
+      console.log("Sum: " + sum.toFixed(2));
+      ```
+    success: Adding up a list is one of the most common jobs in any app, from a shopping basket to a fitness tracker.
+    links: []
+
+  - id: object
+    title: Group values in an object
+    task: |
+      Describe one order as an **object**, then print a line about it:
+
+      ```ts
+      const order = { item: "Pizza", price: 12.5, quantity: 2 };
+      console.log(order.item + " x" + order.quantity + " = " + (order.price * order.quantity).toFixed(2));
+      ```
+
+      You can change the item's name, but keep the price at 12.5 and the quantity at 2.
+    focus:
+      path: level-1/lists.ts
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: level-1/lists.ts
+          pattern: "const\\s+order\\s*=\\s*\\{[^}]*price\\s*:"
+          message: "Create the object with curly brackets: const order = { item: \"Pizza\", price: 12.5, quantity: 2 };"
+        - type: runOutput
+          path: level-1/lists.ts
+          expect:
+            - pattern: "x2 = 25\\.00"
+              describe: "a line like Pizza x2 = 25.00"
+    hints:
+      - "Inside an object, each property is name: value, separated by commas."
+      - "Read a property with a dot: order.price, order.quantity."
+      - "If you see undefined, check the spelling of the property names: they must match exactly."
+    solution: |
+      ```ts
+      const order = { item: "Pizza", price: 12.5, quantity: 2 };
+      console.log(order.item + " x" + order.quantity + " = " + (order.price * order.quantity).toFixed(2));
+      ```
+    success: Objects group what belongs together. In Level 2 you'll show lists of objects on your app's screen.
+    links: []
+
+quiz:
+  - question: In const bills = [12.5, 30, 19.9], what is bills[0]?
+    options:
+      - "30"
+      - "12.5"
+      - "3"
+    answer: 1
+    explanation: Counting starts at 0, so bills[0] is the first item, 12.5.
+  - question: "How many times does for (const bill of bills) { ... } run if bills has 3 items?"
+    options:
+      - Once
+      - 3 times
+      - Forever
+    answer: 1
+    explanation: A for...of loop runs once for each item in the list.
+  - question: "How do you read the price from const order = { item: \"Pizza\", price: 12.5 }?"
+    options:
+      - order[price]
+      - order.price
+      - price.order
+    answer: 1
+    explanation: Use the object's name, a dot, then the property's name.
+
+links:
+  - title: "JavaScript fundamentals"
+    url: https://developer.mozilla.org/en-US/curriculum/core/javascript-fundamentals/
+    kind: docs
+    source: MDN Web Docs
+    checked: "2026-12-20"
