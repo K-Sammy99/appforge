@@ -32,6 +32,6 @@ Commands (press `Ctrl+Shift+P` / `Cmd+Shift+P` and type "AppForge"): **Start Lea
 | 4 | Accounts, databases, testing, Git | Habit tracker |
 | 5 | Performance, security, publishing | Your own app, in the stores |
 
-Lessons are being added level by level. This is an early version: Levels 0–4 (29 lessons) are ready.
+All six levels (35 lessons) are ready, from installing VS Code to publishing your app.
 
 Website, source code and issue tracker: https://github.com/K-Sammy99/appforge. AppForge is open source (MIT) and lesson text is CC BY 4.0.

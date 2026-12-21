@@ -1,0 +1,366 @@
+steps:
+  - id: app-limit
+    title: Limit habit names in the app
+    task: |
+      In **`habit-app/src/components/habit-list.tsx`**:
+
+      1. Above `function todayString()`, add:
+
+         ```tsx
+         const MAX_NAME_LENGTH = 60;
+         ```
+
+      2. Give the `TextInput` the prop `maxLength={MAX_NAME_LENGTH}`.
+      3. In `addHabit`, after `if (name === '') return;`, add:
+
+         ```tsx
+         if (name.length > MAX_NAME_LENGTH) {
+           setError(`Keep habit names to ${MAX_NAME_LENGTH} characters or fewer.`);
+           return;
+         }
+         ```
+
+      4. After a habit is added successfully, clear any old message: after `setText('');` add `setError('');`.
+
+      Try typing a very long habit name. It stops at 60 characters.
+    focus:
+      path: habit-app/src/components/habit-list.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "maxLength=\\{\\s*(?:MAX_NAME_LENGTH|60)\\s*\\}"
+          message: "Give the TextInput maxLength={MAX_NAME_LENGTH}, so nobody can type more than 60 characters."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "name\\.length\\s*>\\s*(?:MAX_NAME_LENGTH|60)"
+          message: "In addHabit, check if (name.length > MAX_NAME_LENGTH) and show a message."
+    hints:
+      - "Keeping 60 in one constant means you only change it in one place."
+      - "maxLength stops typing. The check in addHabit is a second guard for anything unusual."
+    solution: |
+      **`src/components/habit-list.tsx`** (after this lesson)
+
+      ```tsx
+      import type { Session } from '@supabase/supabase-js';
+      import { useEffect, useState } from 'react';
+      import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+      import { isDoneOn, streak, type Habit } from '@/lib/habits';
+      import { supabase } from '@/lib/supabase';
+
+      type HabitRow = {
+        id: string;
+        name: string;
+        done_dates: string[];
+      };
+
+      const MAX_NAME_LENGTH = 60;
+
+      function todayString(): string {
+        const d = new Date();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${d.getFullYear()}-${month}-${day}`;
+      }
+
+      function toHabit(row: HabitRow): Habit {
+        return { name: row.name, doneDates: row.done_dates };
+      }
+
+      export default function HabitList({ session }: { session: Session }) {
+        const [habits, setHabits] = useState<HabitRow[]>([]);
+        const [text, setText] = useState('');
+        const [error, setError] = useState('');
+        const today = todayString();
+
+        useEffect(() => {
+          const load = async () => {
+            const { data, error } = await supabase
+              .from('habits')
+              .select('id, name, done_dates')
+              .order('created_at');
+            if (error) {
+              setError(error.message);
+              return;
+            }
+            setHabits(data);
+          };
+          load();
+        }, []);
+
+        const addHabit = async () => {
+          const name = text.trim();
+          if (name === '') return;
+          if (name.length > MAX_NAME_LENGTH) {
+            setError(`Keep habit names to ${MAX_NAME_LENGTH} characters or fewer.`);
+            return;
+          }
+          const { data, error } = await supabase
+            .from('habits')
+            .insert({ name: name })
+            .select('id, name, done_dates')
+            .single();
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits([...habits, data]);
+          setText('');
+          setError('');
+        };
+
+        const toggleToday = async (row: HabitRow) => {
+          const doneDates = isDoneOn(toHabit(row), today)
+            ? row.done_dates.filter((d) => d !== today)
+            : [...row.done_dates, today];
+          const { error } = await supabase.from('habits').update({ done_dates: doneDates }).eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.map((h) => (h.id === row.id ? { ...h, done_dates: doneDates } : h)));
+        };
+
+        const deleteHabit = async (row: HabitRow) => {
+          const { error } = await supabase.from('habits').delete().eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.filter((h) => h.id !== row.id));
+        };
+
+        const renderHabit = ({ item }: { item: HabitRow }) => {
+          const done = isDoneOn(toHabit(item), today);
+          const days = streak(toHabit(item), today);
+          const streakText = days === 1 ? '1 day streak' : `${days} day streak`;
+          return (
+            <View style={styles.card}>
+              <Pressable
+                style={styles.cardMain}
+                onPress={() => toggleToday(item)}
+                role="checkbox"
+                aria-checked={done}
+                aria-label={`${item.name}, ${streakText}`}>
+                <Text style={[styles.habitName, done && styles.done]}>
+                  {done ? '✓ ' : '○ '}
+                  {item.name}
+                </Text>
+                <Text style={styles.streak}>{streakText}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => deleteHabit(item)}
+                role="button"
+                aria-label={`Delete ${item.name}`}
+                hitSlop={12}>
+                <Text style={styles.delete}>Delete</Text>
+              </Pressable>
+            </View>
+          );
+        };
+
+        return (
+          <View style={styles.container}>
+            <View style={styles.header}>
+              <Text style={styles.email}>{session.user.email}</Text>
+              <Pressable onPress={() => supabase.auth.signOut()} role="button" hitSlop={12}>
+                <Text style={styles.link}>Sign out</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.inputRow}>
+              <TextInput
+                style={styles.input}
+                placeholder="New habit, e.g. Drink water"
+                aria-label="New habit name"
+                maxLength={MAX_NAME_LENGTH}
+                value={text}
+                onChangeText={setText}
+                onSubmitEditing={addHabit}
+              />
+              <Pressable style={styles.button} onPress={addHabit} role="button" aria-label="Add habit">
+                <Text style={styles.buttonText}>Add</Text>
+              </Pressable>
+            </View>
+
+            {error !== '' && <Text style={styles.error}>{error}</Text>}
+
+            <FlatList
+              data={habits}
+              keyExtractor={(row) => row.id}
+              renderItem={renderHabit}
+              contentContainerStyle={styles.list}
+              ListEmptyComponent={<Text style={styles.empty}>No habits yet. Add your first one above.</Text>}
+            />
+          </View>
+        );
+      }
+
+      const styles = StyleSheet.create({
+        container: {
+          flex: 1,
+          padding: 20,
+          gap: 12,
+        },
+        header: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        },
+        email: {
+          color: '#555',
+        },
+        link: {
+          color: '#1f5fd6',
+          fontWeight: 'bold',
+        },
+        inputRow: {
+          flexDirection: 'row',
+          gap: 8,
+        },
+        input: {
+          flex: 1,
+          borderWidth: 1,
+          borderColor: '#ccc',
+          borderRadius: 12,
+          paddingHorizontal: 12,
+          paddingVertical: 10,
+          fontSize: 16,
+        },
+        button: {
+          backgroundColor: '#1f5fd6',
+          borderRadius: 12,
+          paddingHorizontal: 16,
+          justifyContent: 'center',
+        },
+        buttonText: {
+          color: '#fff',
+          fontWeight: 'bold',
+        },
+        error: {
+          color: '#c0392b',
+        },
+        empty: {
+          color: '#555',
+        },
+        list: {
+          gap: 8,
+        },
+        card: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          backgroundColor: '#fff',
+          borderRadius: 12,
+          padding: 16,
+          gap: 12,
+        },
+        cardMain: {
+          flex: 1,
+          gap: 4,
+        },
+        habitName: {
+          fontSize: 18,
+        },
+        done: {
+          color: '#2e7d32',
+          fontWeight: 'bold',
+        },
+        streak: {
+          color: '#555',
+        },
+        delete: {
+          color: '#c0392b',
+        },
+      });
+      ```
+    success: Honest users get a friendly limit. Next, make the database enforce it for everyone else.
+    links:
+      - title: "TextInput: maxLength"
+        url: https://reactnative.dev/docs/textinput#maxlength
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-21"
+
+  - id: database-rule
+    title: Make the database enforce it
+    task: |
+      1. In **`habit-app/supabase`**, create a new file **`level-5.sql`**:
+
+         ```sql
+         -- Level 5 changes for the AppForge habit tracker.
+         -- Paste this into the Supabase SQL Editor and click Run.
+
+         -- 1. The database refuses empty or very long habit names, even if someone skips the app.
+         alter table public.habits
+           add constraint habit_name_length check (char_length(name) between 1 and 60);
+         ```
+
+      2. In the Supabase dashboard, open the **SQL Editor**, paste it, and click **Run**. You should see *Success. No rows returned*.
+      3. Want proof? In the **Table Editor**, try to change a habit's name to an empty name. The database refuses it.
+    focus:
+      path: habit-app/supabase/level-5.sql
+    check:
+      type: fileMatches
+      path: habit-app/supabase/level-5.sql
+      pattern: "add\\s+constraint\\s+\\w+\\s+check\\s*\\(\\s*char_length\\(\\s*name\\s*\\)\\s+between\\s+1\\s+and\\s+60\\s*\\)"
+      flags: i
+      message: "In habit-app/supabase/level-5.sql, add: alter table public.habits add constraint habit_name_length check (char_length(name) between 1 and 60);"
+    hints:
+      - "If Run says a row \"violates check constraint\", one of your existing habits already breaks the rule. Shorten it in the Table Editor and run again."
+      - "\"already exists\" means you ran it before. That's fine: the rule is in place."
+      - "Keep the file in your project. It's the record of what you ran, and it's saved in Git."
+    solution: |
+      **`habit-app/supabase/level-5.sql`**
+
+      ```sql
+      -- Level 5 changes for the AppForge habit tracker.
+      -- Paste this into the Supabase SQL Editor and click Run.
+
+      -- 1. The database refuses empty or very long habit names, even if someone skips the app.
+      alter table public.habits
+        add constraint habit_name_length check (char_length(name) between 1 and 60);
+      ```
+
+      Then paste it into the Supabase SQL Editor and click **Run**.
+    success: Now even someone who skips your app can't save an empty or huge habit name. The app check is for comfort; the database check is for safety.
+    links:
+      - title: "Constraints (PostgreSQL)"
+        url: https://www.postgresql.org/docs/current/ddl-constraints.html
+        kind: docs
+        source: PostgreSQL documentation
+        checked: "2026-12-21"
+      - title: "Securing your data"
+        url: https://supabase.com/docs/guides/database/secure-data
+        kind: docs
+        source: Supabase documentation
+        checked: "2026-12-21"
+
+quiz:
+  - question: Why check the name length in the database as well as in the app?
+    options:
+      - Anyone can call your database directly and skip the app's checks
+      - The app check doesn't work on Android
+      - Databases are faster at counting
+    answer: 0
+    explanation: Your publishable key is public. Only rules inside the database apply to everyone.
+  - question: What happens when someone saves a 200-character habit name after this lesson?
+    options:
+      - The database refuses it with "violates check constraint"
+      - It's cut to 60 characters
+      - It's saved, but hidden
+    answer: 0
+    explanation: A check constraint refuses any insert or update that breaks the rule.
+
+links:
+  - title: "Securing your data"
+    url: https://supabase.com/docs/guides/database/secure-data
+    kind: docs
+    source: Supabase documentation
+    checked: "2026-12-21"
+  - title: "OWASP Mobile Top 10"
+    url: https://owasp.org/www-project-mobile-top-10/
+    kind: article
+    source: OWASP
+    checked: "2026-12-21"

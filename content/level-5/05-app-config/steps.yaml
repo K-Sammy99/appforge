@@ -1,0 +1,236 @@
+steps:
+  - id: app-identity
+    title: Give your app its name and IDs
+    task: |
+      Open **`habit-app/app.json`** and, inside `"expo"`:
+
+      1. Set `"name"` to your app's name, like `"Habit Streaks"` (30 characters or fewer).
+      2. Set `"slug"` to a short lowercase name with dashes, like `"habit-streaks"`.
+      3. Check `"version"` is `"1.0.0"`.
+      4. Inside `"android"`, add your package ID as the first line:
+
+         ```json
+         "package": "com.yourname.habitstreaks",
+         ```
+
+      5. Inside `"ios"`, add the same ID:
+
+         ```json
+         "bundleIdentifier": "com.yourname.habitstreaks",
+         ```
+
+      Replace **`yourname`** with your own name, in lowercase letters (for example `com.amaosei.habitstreaks`). Don't use `example`: that ID can't be published.
+    focus:
+      path: habit-app/app.json
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/app.json
+          pattern: "\"package\"\\s*:\\s*\"[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)+\""
+          message: "Inside \"android\", add \"package\": \"com.yourname.habitstreaks\" (lowercase letters, numbers and dots only)."
+        - type: fileMatches
+          path: habit-app/app.json
+          pattern: "\"bundleIdentifier\"\\s*:\\s*\"[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+\""
+          message: "Inside \"ios\", add \"bundleIdentifier\": \"com.yourname.habitstreaks\"."
+        - type: fileNotContains
+          path: habit-app/app.json
+          text: "com.yourname"
+          message: "Replace yourname in your IDs with your own name, like com.amaosei.habitstreaks."
+        - type: fileNotContains
+          path: habit-app/app.json
+          text: "com.example"
+          message: "IDs starting with com.example can't be published. Use your own name, like com.amaosei.habitstreaks."
+        - type: fileMatches
+          path: habit-app/app.json
+          pattern: "\"version\"\\s*:\\s*\"\\d+\\.\\d+\\.\\d+\""
+          message: "Set \"version\" to \"1.0.0\"."
+    hints:
+      - "JSON is fussy: every line inside { } except the last needs a comma at the end, and every name and text needs double quotes."
+      - "Lowercase only for the Android package. No spaces or dashes in it."
+      - "You can't change the IDs after you publish, so pick ones you're happy to keep."
+    solution: |
+      **`habit-app/app.json`** (yours will have your own name in the IDs)
+
+      ```json
+      {
+        "expo": {
+          "name": "Habit Streaks",
+          "slug": "habit-streaks",
+          "version": "1.0.0",
+          "orientation": "portrait",
+          "icon": "./assets/images/icon.png",
+          "scheme": "habitstreaks",
+          "userInterfaceStyle": "automatic",
+          "ios": {
+            "bundleIdentifier": "com.amaosei.habitstreaks",
+            "icon": "./assets/expo.icon"
+          },
+          "android": {
+            "package": "com.amaosei.habitstreaks",
+            "adaptiveIcon": {
+              "backgroundColor": "#E6F4FE",
+              "foregroundImage": "./assets/images/android-icon-foreground.png",
+              "backgroundImage": "./assets/images/android-icon-background.png",
+              "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            },
+            "predictiveBackGestureEnabled": false
+          },
+          "web": {
+            "output": "server",
+            "favicon": "./assets/images/favicon.png"
+          },
+          "plugins": [
+            "expo-router",
+            [
+              "expo-splash-screen",
+              {
+                "backgroundColor": "#208AEF",
+                "image": "./assets/images/splash-icon.png",
+                "imageWidth": 76
+              }
+            ]
+          ],
+          "experiments": {
+            "typedRoutes": true,
+            "reactCompiler": true
+          }
+        }
+      }
+      ```
+    success: Your app has a name and IDs of its own. That's what the stores use to tell it apart from every other app.
+    links:
+      - title: "app.json reference"
+        url: https://docs.expo.dev/versions/latest/config/app/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-21"
+
+  - id: eas-config
+    title: Set up EAS Build
+    task: |
+      1. In **`habit-app`**, create a file **`eas.json`**:
+
+         ```json
+         {
+           "build": {
+             "preview": {
+               "distribution": "internal",
+               "environment": "preview",
+               "android": {
+                 "buildType": "apk"
+               }
+             },
+             "production": {
+               "environment": "production"
+             }
+           }
+         }
+         ```
+
+      2. Follow **Make your APK** in the lesson to set your two variables and start a build. You need a free Expo account.
+      3. When the build is done, install it on an Android phone if you have one.
+
+      Already have an `eas.json` from `eas build:configure`? Just add `"environment": "preview"` and `"android": { "buildType": "apk" }` to its `preview` profile.
+    focus:
+      path: habit-app/eas.json
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/eas.json
+          pattern: "\"preview\"\\s*:\\s*\\{[\\s\\S]*?\"buildType\"\\s*:\\s*\"apk\""
+          message: "In eas.json, give the preview profile \"android\": { \"buildType\": \"apk\" }, so it builds a file you can install."
+        - type: fileMatches
+          path: habit-app/eas.json
+          pattern: "\"preview\"\\s*:\\s*\\{[\\s\\S]*?\"environment\"\\s*:\\s*\"preview\""
+          message: "Add \"environment\": \"preview\" to the preview profile, so the build gets your Supabase settings."
+    hints:
+      - "If the installed app shows \"supabaseUrl is required\", EAS didn't get your variables. Run the env:set commands, then build again."
+      - "Android may warn about installing apps from outside the store. That's normal for your own APK: allow it for this file."
+      - "If the build fails, open the build page link and read the first red error. Explain an Error in AppForge can help."
+    solution: |
+      **`habit-app/eas.json`**
+
+      ```json
+      {
+        "build": {
+          "preview": {
+            "distribution": "internal",
+            "environment": "preview",
+            "android": {
+              "buildType": "apk"
+            }
+          },
+          "production": {
+            "environment": "production"
+          }
+        }
+      }
+      ```
+
+      Then, in `habit-app`:
+
+      ```
+      npx eas-cli@latest login
+      npx eas-cli@latest env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_SUPABASE_URL --value https://YOUR-PROJECT.supabase.co
+      npx eas-cli@latest env:set --environment preview --visibility plaintext --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value sb_publishable_YOUR-KEY
+      npx eas-cli@latest build -p android --profile preview
+      ```
+    success: You've built a real Android app in the cloud. Anyone with the link can install it, no Expo Go needed.
+    links:
+      - title: "How to create and run a cloud build for Android (video)"
+        url: https://www.youtube.com/watch?v=D612BUtvvl8
+        kind: video
+        source: Expo on YouTube
+        checked: "2026-12-21"
+      - title: "Build APKs for Android devices"
+        url: https://docs.expo.dev/build-reference/apk/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-21"
+      - title: "Environment variables in EAS"
+        url: https://docs.expo.dev/eas/environment-variables/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-21"
+
+quiz:
+  - question: Why can't you change android.package after publishing?
+    options:
+      - The store uses it to know it's the same app when you send updates
+      - It's printed on the icon
+      - It's stored in Supabase
+    answer: 0
+    explanation: The package ID is your app's identity on Google Play. A new ID would be a brand new app.
+  - question: Why must you give EAS your Supabase settings with env:set?
+    options:
+      - .env.local is ignored by Git, so the cloud build can't see it
+      - EAS can't read files
+      - Because they're secret keys
+    answer: 0
+    explanation: Your .env.local stays on your computer. EAS needs its own copy of the public values. The secret key never goes anywhere near an app.
+  - question: What's an APK?
+    options:
+      - An Android app file you can install directly on a phone
+      - An Apple app file
+      - A kind of database
+    answer: 0
+    explanation: An APK installs straight onto Android. The Play Store uses a different format (AAB), which the production profile builds.
+
+links:
+  - title: "Create your first build"
+    url: https://docs.expo.dev/build/setup/
+    kind: docs
+    source: Expo documentation
+    checked: "2026-12-21"
+  - title: "How to create and run a cloud build for Android (video)"
+    url: https://www.youtube.com/watch?v=D612BUtvvl8
+    kind: video
+    source: Expo on YouTube
+    checked: "2026-12-21"
+  - title: "Expo pricing (free plan limits)"
+    url: https://expo.dev/pricing
+    kind: docs
+    source: Expo
+    checked: "2026-12-21"

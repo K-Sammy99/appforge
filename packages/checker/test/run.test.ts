@@ -51,6 +51,13 @@ test("explainError recognises common beginner errors", () => {
     ["AuthApiError: Email address not authorized", /same email as your Supabase account/],
     ['{"code":"42501","message":"permission denied for table habits"}', /grant select, insert, update, delete on table public.habits/],
     ["new row violates row-level security policy for table \"habits\"", /let the database fill it in/],
+    ['new row for relation "habits" violates check constraint "habit_name_length"', /1 to 60 characters/],
+    ["permission denied for function delete_my_account", /grant execute on function public.delete_my_account\(\) to authenticated/],
+    ["Could not find the function public.delete_my_account without parameters in the schema cache", /level-5.sql/],
+    [
+      `src/components/habit-list.tsx(170,15): error TS2322: Type '"/privacy"' is not assignable to type 'RelativePathString | ExternalPathString | "/"'.`,
+      /src\/app\/privacy.tsx/,
+    ],
   ];
   for (const [text, re] of cases) assert.match(explainError(text)?.help ?? "", re, text);
   const ex = explainError("/home/a/tip.ts:3\nconsole.log(totl);\nReferenceError: totl is not defined")!;

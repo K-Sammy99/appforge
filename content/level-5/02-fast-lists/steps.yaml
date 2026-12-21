@@ -1,0 +1,374 @@
+steps:
+  - id: flatlist
+    title: Swap ScrollView for FlatList
+    task: |
+      In **`habit-app/src/components/habit-list.tsx`**:
+
+      1. In the `react-native` import, replace `ScrollView` with `FlatList`.
+      2. Move the code that draws one habit into a function inside `HabitList`, just above `return (`. It gets `{ item }`, so rename `row` to `item` inside it:
+
+         ```tsx
+         const renderHabit = ({ item }: { item: HabitRow }) => {
+           const done = isDoneOn(toHabit(item), today);
+           const days = streak(toHabit(item), today);
+           const streakText = days === 1 ? '1 day streak' : `${days} day streak`;
+           return (
+             <View style={styles.card}>
+               ...the same Pressables as before, using item instead of row...
+             </View>
+           );
+         };
+         ```
+
+      3. Replace the whole `<ScrollView>...</ScrollView>` with:
+
+         ```tsx
+         <FlatList
+           data={habits}
+           keyExtractor={(row) => row.id}
+           renderItem={renderHabit}
+           contentContainerStyle={styles.list}
+         />
+         ```
+
+      The full file is in **Show the solution**. Your app should look exactly the same.
+    focus:
+      path: habit-app/src/components/habit-list.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "<FlatList[\\s\\S]*?data=\\{\\s*habits\\s*\\}"
+          message: "Show your habits with <FlatList data={habits} ... />."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "keyExtractor=\\{"
+          message: "Give the FlatList a keyExtractor, like keyExtractor={(row) => row.id}."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "renderItem=\\{"
+          message: "Tell the FlatList how to draw one habit with renderItem={renderHabit}."
+        - type: fileNotContains
+          path: habit-app/src/components/habit-list.tsx
+          text: "<ScrollView"
+          message: "Remove the old <ScrollView> now that FlatList does the scrolling."
+    hints:
+      - "The card no longer needs key={row.id}. keyExtractor gives FlatList the keys."
+      - "renderItem gets an object, so take item out of it: ({ item }) => ..."
+      - "If TypeScript says \"Cannot find name 'row'\", you missed a row inside renderHabit. Rename it to item."
+    solution: |
+      **`src/components/habit-list.tsx`** (after this lesson)
+
+      ```tsx
+      import type { Session } from '@supabase/supabase-js';
+      import { useEffect, useState } from 'react';
+      import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+      import { isDoneOn, streak, type Habit } from '@/lib/habits';
+      import { supabase } from '@/lib/supabase';
+
+      type HabitRow = {
+        id: string;
+        name: string;
+        done_dates: string[];
+      };
+
+      function todayString(): string {
+        const d = new Date();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${d.getFullYear()}-${month}-${day}`;
+      }
+
+      function toHabit(row: HabitRow): Habit {
+        return { name: row.name, doneDates: row.done_dates };
+      }
+
+      export default function HabitList({ session }: { session: Session }) {
+        const [habits, setHabits] = useState<HabitRow[]>([]);
+        const [text, setText] = useState('');
+        const [error, setError] = useState('');
+        const today = todayString();
+
+        useEffect(() => {
+          const load = async () => {
+            const { data, error } = await supabase
+              .from('habits')
+              .select('id, name, done_dates')
+              .order('created_at');
+            if (error) {
+              setError(error.message);
+              return;
+            }
+            setHabits(data);
+          };
+          load();
+        }, []);
+
+        const addHabit = async () => {
+          const name = text.trim();
+          if (name === '') return;
+          const { data, error } = await supabase
+            .from('habits')
+            .insert({ name: name })
+            .select('id, name, done_dates')
+            .single();
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits([...habits, data]);
+          setText('');
+        };
+
+        const toggleToday = async (row: HabitRow) => {
+          const doneDates = isDoneOn(toHabit(row), today)
+            ? row.done_dates.filter((d) => d !== today)
+            : [...row.done_dates, today];
+          const { error } = await supabase.from('habits').update({ done_dates: doneDates }).eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.map((h) => (h.id === row.id ? { ...h, done_dates: doneDates } : h)));
+        };
+
+        const deleteHabit = async (row: HabitRow) => {
+          const { error } = await supabase.from('habits').delete().eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.filter((h) => h.id !== row.id));
+        };
+
+        const renderHabit = ({ item }: { item: HabitRow }) => {
+          const done = isDoneOn(toHabit(item), today);
+          const days = streak(toHabit(item), today);
+          const streakText = days === 1 ? '1 day streak' : `${days} day streak`;
+          return (
+            <View style={styles.card}>
+              <Pressable
+                style={styles.cardMain}
+                onPress={() => toggleToday(item)}
+                role="checkbox"
+                aria-checked={done}
+                aria-label={`${item.name}, ${streakText}`}>
+                <Text style={[styles.habitName, done && styles.done]}>
+                  {done ? '✓ ' : '○ '}
+                  {item.name}
+                </Text>
+                <Text style={styles.streak}>{streakText}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => deleteHabit(item)}
+                role="button"
+                aria-label={`Delete ${item.name}`}
+                hitSlop={12}>
+                <Text style={styles.delete}>Delete</Text>
+              </Pressable>
+            </View>
+          );
+        };
+
+        return (
+          <View style={styles.container}>
+            <View style={styles.header}>
+              <Text style={styles.email}>{session.user.email}</Text>
+              <Pressable onPress={() => supabase.auth.signOut()} role="button" hitSlop={12}>
+                <Text style={styles.link}>Sign out</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.inputRow}>
+              <TextInput
+                style={styles.input}
+                placeholder="New habit, e.g. Drink water"
+                aria-label="New habit name"
+                value={text}
+                onChangeText={setText}
+                onSubmitEditing={addHabit}
+              />
+              <Pressable style={styles.button} onPress={addHabit} role="button" aria-label="Add habit">
+                <Text style={styles.buttonText}>Add</Text>
+              </Pressable>
+            </View>
+
+            {error !== '' && <Text style={styles.error}>{error}</Text>}
+
+            <FlatList
+              data={habits}
+              keyExtractor={(row) => row.id}
+              renderItem={renderHabit}
+              contentContainerStyle={styles.list}
+              ListEmptyComponent={<Text style={styles.empty}>No habits yet. Add your first one above.</Text>}
+            />
+          </View>
+        );
+      }
+
+      const styles = StyleSheet.create({
+        container: {
+          flex: 1,
+          padding: 20,
+          gap: 12,
+        },
+        header: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        },
+        email: {
+          color: '#555',
+        },
+        link: {
+          color: '#1f5fd6',
+          fontWeight: 'bold',
+        },
+        inputRow: {
+          flexDirection: 'row',
+          gap: 8,
+        },
+        input: {
+          flex: 1,
+          borderWidth: 1,
+          borderColor: '#ccc',
+          borderRadius: 12,
+          paddingHorizontal: 12,
+          paddingVertical: 10,
+          fontSize: 16,
+        },
+        button: {
+          backgroundColor: '#1f5fd6',
+          borderRadius: 12,
+          paddingHorizontal: 16,
+          justifyContent: 'center',
+        },
+        buttonText: {
+          color: '#fff',
+          fontWeight: 'bold',
+        },
+        error: {
+          color: '#c0392b',
+        },
+        empty: {
+          color: '#555',
+        },
+        list: {
+          gap: 8,
+        },
+        card: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          backgroundColor: '#fff',
+          borderRadius: 12,
+          padding: 16,
+          gap: 12,
+        },
+        cardMain: {
+          flex: 1,
+          gap: 4,
+        },
+        habitName: {
+          fontSize: 18,
+        },
+        done: {
+          color: '#2e7d32',
+          fontWeight: 'bold',
+        },
+        streak: {
+          color: '#555',
+        },
+        delete: {
+          color: '#c0392b',
+        },
+      });
+      ```
+    success: Your list now only builds the habits near the screen. It will stay smooth even with hundreds of habits.
+    links:
+      - title: "FlatList"
+        url: https://reactnative.dev/docs/flatlist
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-21"
+      - title: "Optimizing FlatList configuration"
+        url: https://reactnative.dev/docs/optimizing-flatlist-configuration
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-21"
+
+  - id: empty-list
+    title: Let FlatList show the empty message
+    task: |
+      You still show *"No habits yet"* with `{habits.length === 0 && ...}` above the list. FlatList can do that for you.
+
+      1. Delete the `{habits.length === 0 && ...}` line.
+      2. Add this prop to your `FlatList`:
+
+         ```tsx
+         ListEmptyComponent={<Text style={styles.empty}>No habits yet. Add your first one above.</Text>}
+         ```
+
+      Delete all your habits in the app to see the message.
+    focus:
+      path: habit-app/src/components/habit-list.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "ListEmptyComponent=\\{"
+          message: "Add ListEmptyComponent={<Text ...>No habits yet...</Text>} to the FlatList."
+        - type: fileNotContains
+          path: habit-app/src/components/habit-list.tsx
+          text: "habits.length === 0"
+          message: "Remove the old {habits.length === 0 && ...} line. ListEmptyComponent does that job now."
+    hints:
+      - "ListEmptyComponent is a prop, so it goes inside <FlatList ... />."
+      - "It takes a whole element in curly brackets: ListEmptyComponent={<Text>...</Text>}."
+    solution: |
+      ```tsx
+      <FlatList
+        data={habits}
+        keyExtractor={(row) => row.id}
+        renderItem={renderHabit}
+        contentContainerStyle={styles.list}
+        ListEmptyComponent={<Text style={styles.empty}>No habits yet. Add your first one above.</Text>}
+      />
+      ```
+    success: Less code, and the list looks after itself. That's the FlatList way.
+    links:
+      - title: "FlatList"
+        url: https://reactnative.dev/docs/flatlist
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-21"
+
+quiz:
+  - question: Why is FlatList faster than ScrollView with map for long lists?
+    options:
+      - It only builds the items near the screen
+      - It uses a faster programming language
+      - It skips every other item
+    answer: 0
+    explanation: map builds every item at once. FlatList builds what you can see and more as you scroll.
+  - question: What is keyExtractor for?
+    options:
+      - Giving each item a unique key, so the list can track it
+      - Encrypting the list
+      - Sorting the list
+    answer: 0
+    explanation: Like key in map, a unique key lets React Native tell items apart when the list changes.
+
+links:
+  - title: "FlatList"
+    url: https://reactnative.dev/docs/flatlist
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-21"
+  - title: "Performance overview"
+    url: https://reactnative.dev/docs/performance
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-21"

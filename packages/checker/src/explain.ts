@@ -176,6 +176,30 @@ const RULES: Rule[] = [
       "A Row Level Security policy rejected this row. Usually that means the row's user_id isn't the signed-in user. Don't send user_id from the app; let the database fill it in.",
   },
   {
+    test: /violates check constraint "(\w+)"/,
+    title: "The database refused that value",
+    help: (m) =>
+      `The rule "${m[1]}" in your table rejected it. For habit_name_length, a name must be 1 to 60 characters. If adding the rule itself failed, an existing row breaks it: shorten or delete that row in the Table Editor, then run the SQL again.`,
+  },
+  {
+    test: /permission denied for function (\w+)/,
+    title: "Not allowed to call that function",
+    help: (m) =>
+      `Only signed-in users may call ${m[1]}. Sign in first. If you are signed in, run the grant line from your SQL again: grant execute on function public.${m[1]}() to authenticated;`,
+  },
+  {
+    test: /Could not find the function public\.(\w+)/,
+    title: "The database function doesn't exist yet",
+    help: (m) =>
+      `Supabase can't find ${m[1]}. Paste your supabase/level-5.sql into the Supabase SQL Editor and click Run, then try again. Check the name in supabase.rpc('${m[1]}') matches exactly.`,
+  },
+  {
+    test: /Type '"(\/[^"]*)"' is not assignable to type '[^']*(?:RelativePathString|ExternalPathString)/,
+    title: "Expo Router doesn't know that screen yet",
+    help: (m) =>
+      `Make sure the file for ${m[1]} exists in src/app (for example src/app${m[1]}.tsx). Route types update while npx expo start is running, so start it (or restart it) and the error goes away.`,
+  },
+  {
     test: /Type '([^']+)' is not assignable to type '([^']+)'/,
     title: "Wrong type of value",
     help: (m) =>

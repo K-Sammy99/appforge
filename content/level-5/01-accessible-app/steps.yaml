@@ -1,0 +1,384 @@
+steps:
+  - id: habit-rows
+    title: Make each habit a checkbox
+    task: |
+      Open **`habit-app/src/components/habit-list.tsx`**. Inside `habits.map(...)`:
+
+      1. Work out the streak text once, before `return (`:
+
+         ```tsx
+         const streakText = days === 1 ? '1 day streak' : `${days} day streak`;
+         ```
+
+      2. Give the habit's `Pressable` a role, a checked state and a label:
+
+         ```tsx
+         <Pressable
+           style={styles.cardMain}
+           onPress={() => toggleToday(row)}
+           role="checkbox"
+           aria-checked={done}
+           aria-label={`${row.name}, ${streakText}`}>
+         ```
+
+      3. Show `{streakText}` inside the streak `<Text>`, instead of working it out there.
+
+      Open your app in the browser and press **Tab** until a habit is highlighted, then press **Space**. It ticks.
+    focus:
+      path: habit-app/src/components/habit-list.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "role=['\"]checkbox['\"]"
+          message: "Give the habit's Pressable role=\"checkbox\", so a screen reader knows it can be ticked."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "aria-checked=\\{\\s*done\\s*\\}"
+          message: "Add aria-checked={done}, so a screen reader says whether the habit is done today."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "role=['\"]checkbox['\"][\\s\\S]{0,200}?aria-label=\\{"
+          message: "Add an aria-label to the habit, like aria-label={`${row.name}, ${streakText}`}."
+    hints:
+      - "Props go inside the opening tag, between <Pressable and its closing >."
+      - "aria-checked needs true or false. done already is one: true when the habit is ticked today."
+      - "The label uses backticks, so ${row.name} and ${streakText} are filled in for each habit."
+    solution: |
+      The habit list after this lesson (the full file is in the next step's solution):
+
+      ```tsx
+        {habits.map((row) => {
+          const done = isDoneOn(toHabit(row), today);
+          const days = streak(toHabit(row), today);
+          const streakText = days === 1 ? '1 day streak' : `${days} day streak`;
+          return (
+            <View key={row.id} style={styles.card}>
+              <Pressable
+                style={styles.cardMain}
+                onPress={() => toggleToday(row)}
+                role="checkbox"
+                aria-checked={done}
+                aria-label={`${row.name}, ${streakText}`}>
+                <Text style={[styles.habitName, done && styles.done]}>
+                  {done ? '✓ ' : '○ '}
+                  {row.name}
+                </Text>
+                <Text style={styles.streak}>{streakText}</Text>
+              </Pressable>
+      ```
+    success: "A screen reader now says \"Drink water, 3 day streak, checkbox, checked\". Someone who can't see the screen knows exactly what it is and what it does."
+    links:
+      - title: "Accessibility in React Native"
+        url: https://reactnative.dev/docs/accessibility
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-21"
+
+  - id: buttons-and-input
+    title: Label the buttons and the text box
+    task: |
+      Still in **`habit-list.tsx`**:
+
+      1. The **Delete** button needs to say *which* habit it deletes. Add `role="button"`, `aria-label={`Delete ${row.name}`}` and `hitSlop={12}`.
+      2. Give the **Sign out** `Pressable` `role="button"` and `hitSlop={12}`.
+      3. Give the **Add** `Pressable` `role="button"` and `aria-label="Add habit"`.
+      4. The `TextInput` only has a placeholder, which disappears as you type. Add `aria-label="New habit name"`.
+      5. In `styles`, change the colour of `empty` and `streak` from `'#777'` to `'#555'`, so the text is easier to read.
+    focus:
+      path: habit-app/src/components/habit-list.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "aria-label=\\{`Delete \\$\\{"
+          message: "Label each Delete button with the habit's name: aria-label={`Delete ${row.name}`}."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "hitSlop=\\{\\s*\\d+\\s*\\}"
+          message: "Make the small Delete button easier to tap with hitSlop={12}."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "<TextInput(?:(?!/>)[\\s\\S])*aria-label="
+          message: "Give the TextInput an aria-label, like aria-label=\"New habit name\". A placeholder disappears once you type."
+        - type: fileNotContains
+          path: habit-app/src/components/habit-list.tsx
+          text: "'#777'"
+          message: "Change the light grey '#777' to '#555' so the text has enough contrast."
+    hints:
+      - "Five \"Delete\" buttons that all say just \"Delete\" are confusing. \"Delete Drink water\" is clear."
+      - "hitSlop doesn't change how the button looks. It only makes the area you can tap bigger."
+      - "Search the file for #777 (Ctrl+F or Cmd+F). There are two."
+    solution: |
+      **`src/components/habit-list.tsx`** (after this lesson)
+
+      ```tsx
+      import type { Session } from '@supabase/supabase-js';
+      import { useEffect, useState } from 'react';
+      import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+
+      import { isDoneOn, streak, type Habit } from '@/lib/habits';
+      import { supabase } from '@/lib/supabase';
+
+      type HabitRow = {
+        id: string;
+        name: string;
+        done_dates: string[];
+      };
+
+      function todayString(): string {
+        const d = new Date();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${d.getFullYear()}-${month}-${day}`;
+      }
+
+      function toHabit(row: HabitRow): Habit {
+        return { name: row.name, doneDates: row.done_dates };
+      }
+
+      export default function HabitList({ session }: { session: Session }) {
+        const [habits, setHabits] = useState<HabitRow[]>([]);
+        const [text, setText] = useState('');
+        const [error, setError] = useState('');
+        const today = todayString();
+
+        useEffect(() => {
+          const load = async () => {
+            const { data, error } = await supabase
+              .from('habits')
+              .select('id, name, done_dates')
+              .order('created_at');
+            if (error) {
+              setError(error.message);
+              return;
+            }
+            setHabits(data);
+          };
+          load();
+        }, []);
+
+        const addHabit = async () => {
+          const name = text.trim();
+          if (name === '') return;
+          const { data, error } = await supabase
+            .from('habits')
+            .insert({ name: name })
+            .select('id, name, done_dates')
+            .single();
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits([...habits, data]);
+          setText('');
+        };
+
+        const toggleToday = async (row: HabitRow) => {
+          const doneDates = isDoneOn(toHabit(row), today)
+            ? row.done_dates.filter((d) => d !== today)
+            : [...row.done_dates, today];
+          const { error } = await supabase.from('habits').update({ done_dates: doneDates }).eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.map((h) => (h.id === row.id ? { ...h, done_dates: doneDates } : h)));
+        };
+
+        const deleteHabit = async (row: HabitRow) => {
+          const { error } = await supabase.from('habits').delete().eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.filter((h) => h.id !== row.id));
+        };
+
+        return (
+          <View style={styles.container}>
+            <View style={styles.header}>
+              <Text style={styles.email}>{session.user.email}</Text>
+              <Pressable onPress={() => supabase.auth.signOut()} role="button" hitSlop={12}>
+                <Text style={styles.link}>Sign out</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.inputRow}>
+              <TextInput
+                style={styles.input}
+                placeholder="New habit, e.g. Drink water"
+                aria-label="New habit name"
+                value={text}
+                onChangeText={setText}
+                onSubmitEditing={addHabit}
+              />
+              <Pressable style={styles.button} onPress={addHabit} role="button" aria-label="Add habit">
+                <Text style={styles.buttonText}>Add</Text>
+              </Pressable>
+            </View>
+
+            {error !== '' && <Text style={styles.error}>{error}</Text>}
+
+            {habits.length === 0 && <Text style={styles.empty}>No habits yet. Add your first one above.</Text>}
+
+            <ScrollView contentContainerStyle={styles.list}>
+              {habits.map((row) => {
+                const done = isDoneOn(toHabit(row), today);
+                const days = streak(toHabit(row), today);
+                const streakText = days === 1 ? '1 day streak' : `${days} day streak`;
+                return (
+                  <View key={row.id} style={styles.card}>
+                    <Pressable
+                      style={styles.cardMain}
+                      onPress={() => toggleToday(row)}
+                      role="checkbox"
+                      aria-checked={done}
+                      aria-label={`${row.name}, ${streakText}`}>
+                      <Text style={[styles.habitName, done && styles.done]}>
+                        {done ? '✓ ' : '○ '}
+                        {row.name}
+                      </Text>
+                      <Text style={styles.streak}>{streakText}</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => deleteHabit(row)}
+                      role="button"
+                      aria-label={`Delete ${row.name}`}
+                      hitSlop={12}>
+                      <Text style={styles.delete}>Delete</Text>
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </ScrollView>
+          </View>
+        );
+      }
+
+      const styles = StyleSheet.create({
+        container: {
+          flex: 1,
+          padding: 20,
+          gap: 12,
+        },
+        header: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        },
+        email: {
+          color: '#555',
+        },
+        link: {
+          color: '#1f5fd6',
+          fontWeight: 'bold',
+        },
+        inputRow: {
+          flexDirection: 'row',
+          gap: 8,
+        },
+        input: {
+          flex: 1,
+          borderWidth: 1,
+          borderColor: '#ccc',
+          borderRadius: 12,
+          paddingHorizontal: 12,
+          paddingVertical: 10,
+          fontSize: 16,
+        },
+        button: {
+          backgroundColor: '#1f5fd6',
+          borderRadius: 12,
+          paddingHorizontal: 16,
+          justifyContent: 'center',
+        },
+        buttonText: {
+          color: '#fff',
+          fontWeight: 'bold',
+        },
+        error: {
+          color: '#c0392b',
+        },
+        empty: {
+          color: '#555',
+        },
+        list: {
+          gap: 8,
+        },
+        card: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          backgroundColor: '#fff',
+          borderRadius: 12,
+          padding: 16,
+          gap: 12,
+        },
+        cardMain: {
+          flex: 1,
+          gap: 4,
+        },
+        habitName: {
+          fontSize: 18,
+        },
+        done: {
+          color: '#2e7d32',
+          fontWeight: 'bold',
+        },
+        streak: {
+          color: '#555',
+        },
+        delete: {
+          color: '#c0392b',
+        },
+      });
+      ```
+    success: Every control now has a clear role and name. You just did what many published apps never do.
+    links:
+      - title: "Accessibility in React Native"
+        url: https://reactnative.dev/docs/accessibility
+        kind: docs
+        source: React Native documentation
+        checked: "2026-12-21"
+      - title: "Understanding contrast (WCAG)"
+        url: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+        kind: article
+        source: W3C
+        checked: "2026-12-21"
+
+quiz:
+  - question: What does role="checkbox" tell a screen reader?
+    options:
+      - That this control can be ticked on and off
+      - That the text should be bold
+      - That the app is in test mode
+    answer: 0
+    explanation: The role says what kind of control it is, so the screen reader can say "checkbox" and the person knows they can tick it.
+  - question: Why label each Delete button with the habit's name?
+    options:
+      - So someone who can't see the screen knows which habit it deletes
+      - Because buttons can't have the same text
+      - To make the app faster
+    answer: 0
+    explanation: A screen reader reads buttons one at a time. "Delete Drink water" is clear; five buttons all called "Delete" aren't.
+  - question: What does hitSlop={12} do?
+    options:
+      - Makes the area you can tap 12 points bigger on every side
+      - Makes the text 12 points bigger
+      - Waits 12 milliseconds before pressing
+    answer: 0
+    explanation: Small targets are hard to hit. hitSlop grows the tappable area without changing how it looks.
+
+links:
+  - title: "Accessibility in React Native"
+    url: https://reactnative.dev/docs/accessibility
+    kind: docs
+    source: React Native documentation
+    checked: "2026-12-21"
+  - title: "Introduction to web accessibility (free course)"
+    url: https://www.w3.org/WAI/fundamentals/accessibility-intro/
+    kind: article
+    source: W3C
+    checked: "2026-12-21"

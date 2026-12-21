@@ -1,0 +1,555 @@
+steps:
+  - id: privacy-screen
+    title: Add a privacy policy screen
+    task: |
+      1. Create **`habit-app/src/app/privacy.tsx`** with the code in **Show the solution**. Change the app name and the contact email to your own.
+      2. In **`src/app/_layout.tsx`**, give it a title by adding a second screen:
+
+         ```tsx
+         <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
+         ```
+
+      3. In **`src/components/habit-list.tsx`**, import `Link` from `expo-router` and add it to the footer, before the delete button:
+
+         ```tsx
+         <Link href="/privacy" style={styles.link}>
+           Privacy policy
+         </Link>
+         ```
+
+      Tap **Privacy policy** in your app. The screen opens, and the back arrow brings you home.
+    focus:
+      path: habit-app/src/app/privacy.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/app/privacy.tsx
+          pattern: "export default function"
+          message: "Create src/app/privacy.tsx with a screen: export default function Privacy() { ... }."
+        - type: fileMatches
+          path: habit-app/src/app/privacy.tsx
+          pattern: "[Dd]elete"
+          message: "Your privacy policy must tell people how to delete their account and data."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "href=['\"]/privacy['\"]"
+          message: "Link to the new screen from the habit list: <Link href=\"/privacy\" ...>Privacy policy</Link>."
+    hints:
+      - "Files in src/app become screens automatically. privacy.tsx becomes the address /privacy."
+      - "If VS Code underlines \"/privacy\" in red, start (or restart) npx expo start. It updates the list of screens."
+      - "Write the policy in plain words: what you store, why, who can see it, and how to delete it."
+    solution: |
+      **`src/app/privacy.tsx`**
+
+      ```tsx
+      import { ScrollView, StyleSheet, Text } from 'react-native';
+
+      // Replace the contact email with your own before you publish.
+      export default function Privacy() {
+        return (
+          <ScrollView contentContainerStyle={styles.container}>
+            <Text style={styles.heading} role="heading">
+              Privacy policy
+            </Text>
+            <Text style={styles.body}>
+              Habit Streaks stores your email address and the habits you add, so you can see them on any
+              device. Your data is kept in a Supabase database and only you can read it.
+            </Text>
+            <Text style={styles.body}>
+              We don&apos;t sell your data, show ads or share it with anyone else.
+            </Text>
+            <Text style={styles.body}>
+              To delete your account and all your habits, sign in and tap &quot;Delete my account&quot;. If you
+              can&apos;t sign in, email privacy@example.com and we&apos;ll delete it for you.
+            </Text>
+          </ScrollView>
+        );
+      }
+
+      const styles = StyleSheet.create({
+        container: {
+          padding: 20,
+          gap: 12,
+        },
+        heading: {
+          fontSize: 22,
+          fontWeight: 'bold',
+        },
+        body: {
+          fontSize: 16,
+          lineHeight: 24,
+        },
+      });
+      ```
+
+      **`src/app/_layout.tsx`**
+
+      ```tsx
+      import { Stack } from 'expo-router';
+
+      export default function RootLayout() {
+        return (
+          <Stack>
+            <Stack.Screen name="index" options={{ title: 'Habits' }} />
+            <Stack.Screen name="privacy" options={{ title: 'Privacy policy' }} />
+          </Stack>
+        );
+      }
+      ```
+
+      **`src/components/habit-list.tsx`** (final)
+
+      ```tsx
+      import type { Session } from '@supabase/supabase-js';
+      import { Link } from 'expo-router';
+      import { useEffect, useState } from 'react';
+      import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+      import { isDoneOn, streak, type Habit } from '@/lib/habits';
+      import { supabase } from '@/lib/supabase';
+
+      type HabitRow = {
+        id: string;
+        name: string;
+        done_dates: string[];
+      };
+
+      const MAX_NAME_LENGTH = 60;
+
+      function todayString(): string {
+        const d = new Date();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${d.getFullYear()}-${month}-${day}`;
+      }
+
+      function toHabit(row: HabitRow): Habit {
+        return { name: row.name, doneDates: row.done_dates };
+      }
+
+      export default function HabitList({ session }: { session: Session }) {
+        const [habits, setHabits] = useState<HabitRow[]>([]);
+        const [text, setText] = useState('');
+        const [error, setError] = useState('');
+        const [confirmDelete, setConfirmDelete] = useState(false);
+        const today = todayString();
+
+        useEffect(() => {
+          const load = async () => {
+            const { data, error } = await supabase
+              .from('habits')
+              .select('id, name, done_dates')
+              .order('created_at');
+            if (error) {
+              setError(error.message);
+              return;
+            }
+            setHabits(data);
+          };
+          load();
+        }, []);
+
+        const addHabit = async () => {
+          const name = text.trim();
+          if (name === '') return;
+          if (name.length > MAX_NAME_LENGTH) {
+            setError(`Keep habit names to ${MAX_NAME_LENGTH} characters or fewer.`);
+            return;
+          }
+          const { data, error } = await supabase
+            .from('habits')
+            .insert({ name: name })
+            .select('id, name, done_dates')
+            .single();
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits([...habits, data]);
+          setText('');
+          setError('');
+        };
+
+        const toggleToday = async (row: HabitRow) => {
+          const doneDates = isDoneOn(toHabit(row), today)
+            ? row.done_dates.filter((d) => d !== today)
+            : [...row.done_dates, today];
+          const { error } = await supabase.from('habits').update({ done_dates: doneDates }).eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.map((h) => (h.id === row.id ? { ...h, done_dates: doneDates } : h)));
+        };
+
+        const deleteHabit = async (row: HabitRow) => {
+          const { error } = await supabase.from('habits').delete().eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.filter((h) => h.id !== row.id));
+        };
+
+        const deleteAccount = async () => {
+          if (!confirmDelete) {
+            setConfirmDelete(true);
+            return;
+          }
+          const { error } = await supabase.rpc('delete_my_account');
+          if (error) {
+            setError(error.message);
+            setConfirmDelete(false);
+            return;
+          }
+          await supabase.auth.signOut();
+        };
+
+        const renderHabit = ({ item }: { item: HabitRow }) => {
+          const done = isDoneOn(toHabit(item), today);
+          const days = streak(toHabit(item), today);
+          const streakText = days === 1 ? '1 day streak' : `${days} day streak`;
+          return (
+            <View style={styles.card}>
+              <Pressable
+                style={styles.cardMain}
+                onPress={() => toggleToday(item)}
+                role="checkbox"
+                aria-checked={done}
+                aria-label={`${item.name}, ${streakText}`}>
+                <Text style={[styles.habitName, done && styles.done]}>
+                  {done ? '✓ ' : '○ '}
+                  {item.name}
+                </Text>
+                <Text style={styles.streak}>{streakText}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => deleteHabit(item)}
+                role="button"
+                aria-label={`Delete ${item.name}`}
+                hitSlop={12}>
+                <Text style={styles.delete}>Delete</Text>
+              </Pressable>
+            </View>
+          );
+        };
+
+        return (
+          <View style={styles.container}>
+            <View style={styles.header}>
+              <Text style={styles.email}>{session.user.email}</Text>
+              <Pressable onPress={() => supabase.auth.signOut()} role="button" hitSlop={12}>
+                <Text style={styles.link}>Sign out</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.inputRow}>
+              <TextInput
+                style={styles.input}
+                placeholder="New habit, e.g. Drink water"
+                aria-label="New habit name"
+                maxLength={MAX_NAME_LENGTH}
+                value={text}
+                onChangeText={setText}
+                onSubmitEditing={addHabit}
+              />
+              <Pressable style={styles.button} onPress={addHabit} role="button" aria-label="Add habit">
+                <Text style={styles.buttonText}>Add</Text>
+              </Pressable>
+            </View>
+
+            {error !== '' && <Text style={styles.error}>{error}</Text>}
+
+            <FlatList
+              data={habits}
+              keyExtractor={(row) => row.id}
+              renderItem={renderHabit}
+              contentContainerStyle={styles.list}
+              ListEmptyComponent={<Text style={styles.empty}>No habits yet. Add your first one above.</Text>}
+            />
+
+            <View style={styles.footer}>
+              <Link href="/privacy" style={styles.link}>
+                Privacy policy
+              </Link>
+              <Pressable onPress={deleteAccount} role="button" hitSlop={12}>
+                <Text style={styles.delete}>
+                  {confirmDelete ? 'Tap again to delete your account forever' : 'Delete my account'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        );
+      }
+
+      const styles = StyleSheet.create({
+        container: {
+          flex: 1,
+          padding: 20,
+          gap: 12,
+        },
+        header: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        },
+        email: {
+          color: '#555',
+        },
+        link: {
+          color: '#1f5fd6',
+          fontWeight: 'bold',
+        },
+        inputRow: {
+          flexDirection: 'row',
+          gap: 8,
+        },
+        input: {
+          flex: 1,
+          borderWidth: 1,
+          borderColor: '#ccc',
+          borderRadius: 12,
+          paddingHorizontal: 12,
+          paddingVertical: 10,
+          fontSize: 16,
+        },
+        button: {
+          backgroundColor: '#1f5fd6',
+          borderRadius: 12,
+          paddingHorizontal: 16,
+          justifyContent: 'center',
+        },
+        buttonText: {
+          color: '#fff',
+          fontWeight: 'bold',
+        },
+        error: {
+          color: '#c0392b',
+        },
+        empty: {
+          color: '#555',
+        },
+        list: {
+          gap: 8,
+        },
+        card: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          backgroundColor: '#fff',
+          borderRadius: 12,
+          padding: 16,
+          gap: 12,
+        },
+        cardMain: {
+          flex: 1,
+          gap: 4,
+        },
+        habitName: {
+          fontSize: 18,
+        },
+        done: {
+          color: '#2e7d32',
+          fontWeight: 'bold',
+        },
+        streak: {
+          color: '#555',
+        },
+        delete: {
+          color: '#c0392b',
+        },
+        footer: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          paddingTop: 8,
+        },
+      });
+      ```
+    success: Your app explains what it does with people's data, and how to delete it. Both stores require that.
+    links:
+      - title: "Navigate between screens (Expo Router)"
+        url: https://docs.expo.dev/router/basics/navigation/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-21"
+
+  - id: web-and-listing
+    title: Publish to the web and write your store listing
+    task: |
+      1. Publish your app to the web. In **`habit-app`**:
+
+         ```
+         npx expo export -p web
+         npx eas-cli@latest deploy --prod
+         ```
+
+         The first time, it asks you to choose a name for your address. When it's done, open the link on your phone. Your app is live!
+
+      2. Create **`habit-app/store-listing.md`** with at least these lines (use your own words and links):
+
+         ```
+         Title: Habit Streaks
+         Short description: Build good habits one day at a time and keep your streaks going.
+         Privacy policy: https://YOUR-APP.expo.app/privacy
+         ```
+
+         The title must be 30 characters or fewer, and the short description 80 or fewer.
+    focus:
+      path: habit-app/store-listing.md
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/store-listing.md
+          pattern: "^Title: \\S.{0,29}$"
+          flags: m
+          message: "Add a line \"Title: Your App Name\". The title must be 30 characters or fewer."
+        - type: fileMatches
+          path: habit-app/store-listing.md
+          pattern: "^Short description: \\S.{0,79}$"
+          flags: m
+          message: "Add a line \"Short description: ...\". It must be 80 characters or fewer."
+        - type: fileMatches
+          path: habit-app/store-listing.md
+          pattern: "^Privacy policy: https://\\S+/privacy\\s*$"
+          flags: m
+          message: "Add a line \"Privacy policy: https://YOUR-APP.expo.app/privacy\" with your app's real web address."
+    hints:
+      - "Keep each item on its own line, starting exactly with Title:, Short description: and Privacy policy:."
+      - "Too long? Count the characters with your cursor: VS Code shows the column at the bottom right."
+      - "If the web app says \"supabaseUrl is required\", check .env.local is in habit-app, then run both commands again."
+    solution: |
+      **`habit-app/store-listing.md`**
+
+      ```markdown
+      # Store listing
+
+      Title: Habit Streaks
+      Short description: Build good habits one day at a time and keep your streaks going.
+
+      ## Full description
+
+      Habit Streaks helps you build the habits that matter to you. Add a habit, tick it off each day and watch your streak grow.
+
+      - Your habits sync across your devices when you sign in.
+      - Only you can see your habits.
+      - Delete your account and all your data at any time from inside the app.
+
+      ## Links
+
+      Privacy policy: https://habit-streaks.expo.app/privacy
+      Account deletion: https://habit-streaks.expo.app/privacy
+
+      ## Screenshots to take
+
+      1. The habit list with a few habits ticked off
+      2. A habit with a long streak
+      3. The sign-in screen
+      ```
+    success: Your app is on the web, with a link anyone can open, and your store listing is written and ready.
+    links:
+      - title: "Publish your web app (EAS Hosting)"
+        url: https://docs.expo.dev/deploy/web/
+        kind: docs
+        source: Expo documentation
+        checked: "2026-12-21"
+      - title: "Best practice for your store listing (Google Play)"
+        url: https://support.google.com/googleplay/android-developer/answer/13393723
+        kind: docs
+        source: Google Play Console Help
+        checked: "2026-12-21"
+
+  - id: release
+    title: Release version 1.0.0
+    task: |
+      Finish like a professional:
+
+      1. In `level-4`, run your tests: `npm test`. All green?
+      2. In `habit-app`, run `git status`. Check that **`.env.local` is not in the list**.
+      3. Commit your release:
+
+         ```
+         git add -A
+         git commit -m "Release version 1.0.0"
+         ```
+
+      Then read **Before you pay for a store** in the lesson, and decide when you're ready for Google Play or the App Store.
+    check:
+      type: all
+      checks:
+        - type: fileContains
+          path: habit-app/.git/logs/HEAD
+          text: Release version 1.0.0
+          message: "Commit your work inside habit-app: git add -A, then git commit -m \"Release version 1.0.0\"."
+        - type: runOutput
+          path: level-4/habits.test.ts
+          expect:
+            - pattern: "(?:# |ℹ )fail 0\\b"
+              describe: "all your tests passing"
+    hints:
+      - "Commit inside habit-app (the prompt should end with habit-app)."
+      - "Don't commit the dist folder. The template's .gitignore already leaves it out."
+      - "Some people tag releases too: git tag v1.0.0. That's optional."
+    solution: |
+      ```
+      git add -A
+      git commit -m "Release version 1.0.0"
+      ```
+    success: "You've finished AppForge! You went from your first line of code to a published, accessible, secure app. Now build your own idea, the same way."
+    links:
+      - title: "Creating and releasing a production build for Android (video)"
+        url: https://www.youtube.com/watch?v=nxlt8uwqhpE
+        kind: video
+        source: Expo on YouTube
+        checked: "2026-12-21"
+      - title: "Google Play: testing requirements for new personal accounts"
+        url: https://support.google.com/googleplay/android-developer/answer/14151465
+        kind: docs
+        source: Google Play Console Help
+        checked: "2026-12-21"
+      - title: "Apple Developer Program enrollment"
+        url: https://developer.apple.com/programs/enroll/
+        kind: docs
+        source: Apple Developer
+        checked: "2026-12-21"
+
+quiz:
+  - question: Which way of publishing costs nothing?
+    options:
+      - The web version on EAS Hosting
+      - The Apple App Store
+      - Google Play
+    answer: 0
+    explanation: The web version and sharing your own APK are free. Google Play costs 25 US dollars once, and Apple 99 US dollars a year.
+  - question: What must a new personal Google Play account do before an app can go public?
+    options:
+      - Run a closed test with at least 12 testers for 14 days in a row
+      - Pay a yearly fee
+      - Get 100 downloads
+    answer: 0
+    explanation: Google asks new personal accounts to test with real people first. Plan for about three weeks.
+  - question: You fix a small bug after releasing 1.0.0. What's the next version?
+    options:
+      - 1.0.1
+      - 2.0.0
+      - 1.0.0 again
+    answer: 0
+    explanation: The last number is for fixes, the middle for new features, and the first for big changes.
+
+links:
+  - title: "Publish your web app (EAS Hosting)"
+    url: https://docs.expo.dev/deploy/web/
+    kind: docs
+    source: Expo documentation
+    checked: "2026-12-21"
+  - title: "Creating and releasing a production build for Android (video)"
+    url: https://www.youtube.com/watch?v=nxlt8uwqhpE
+    kind: video
+    source: Expo on YouTube
+    checked: "2026-12-21"
+  - title: "Submit to app stores with EAS Submit"
+    url: https://docs.expo.dev/submit/introduction/
+    kind: docs
+    source: Expo documentation
+    checked: "2026-12-21"

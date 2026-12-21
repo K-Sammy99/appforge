@@ -1,0 +1,464 @@
+steps:
+  - id: delete-function
+    title: Add a safe delete function to the database
+    task: |
+      1. Add this to the end of **`habit-app/supabase/level-5.sql`**:
+
+         ```sql
+         -- 2. Let a signed-in user delete their own account. Their habits go too (on delete cascade).
+         create or replace function public.delete_my_account()
+         returns void
+         language sql
+         security definer
+         set search_path = ''
+         as $$
+           delete from auth.users where id = (select auth.uid());
+         $$;
+
+         -- 3. Only signed-in users may call it.
+         revoke execute on function public.delete_my_account() from public, anon;
+         grant execute on function public.delete_my_account() to authenticated;
+         ```
+
+      2. In the Supabase **SQL Editor**, paste **only the new part** (from `-- 2.` to the end) and click **Run**. Running the whole file again would stop at the first line, because that rule already exists.
+    focus:
+      path: habit-app/supabase/level-5.sql
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/supabase/level-5.sql
+          pattern: "create\\s+(?:or\\s+replace\\s+)?function\\s+public\\.delete_my_account\\(\\)[\\s\\S]*?security\\s+definer"
+          flags: i
+          message: "Create the function public.delete_my_account() with security definer."
+        - type: fileMatches
+          path: habit-app/supabase/level-5.sql
+          pattern: "set\\s+search_path\\s*=\\s*''"
+          flags: i
+          message: "Add set search_path = '' to the function. Always do this with security definer."
+        - type: fileMatches
+          path: habit-app/supabase/level-5.sql
+          pattern: "delete\\s+from\\s+auth\\.users\\s+where\\s+id\\s*=\\s*\\(?\\s*select\\s+auth\\.uid\\(\\)\\s*\\)?"
+          flags: i
+          message: "The function must only delete the caller: delete from auth.users where id = (select auth.uid());"
+        - type: fileMatches
+          path: habit-app/supabase/level-5.sql
+          pattern: "revoke\\s+execute\\s+on\\s+function\\s+public\\.delete_my_account\\(\\)\\s+from\\s+public\\s*,\\s*anon"
+          flags: i
+          message: "Stop signed-out visitors calling it: revoke execute on function public.delete_my_account() from public, anon;"
+        - type: fileMatches
+          path: habit-app/supabase/level-5.sql
+          pattern: "grant\\s+execute\\s+on\\s+function\\s+public\\.delete_my_account\\(\\)\\s+to\\s+authenticated"
+          flags: i
+          message: "Let signed-in users call it: grant execute on function public.delete_my_account() to authenticated;"
+    hints:
+      - "The where line is the most important line here. Without it, the function would delete every account."
+      - "If Run says \"constraint already exists\", you pasted the whole file. Paste only the new part."
+      - "public, anon in the revoke line means \"everyone\" and \"signed-out visitors\"."
+    solution: |
+      **`habit-app/supabase/level-5.sql`** (final)
+
+      ```sql
+      -- Level 5 changes for the AppForge habit tracker.
+      -- Paste this into the Supabase SQL Editor and click Run.
+
+      -- 1. The database refuses empty or very long habit names, even if someone skips the app.
+      alter table public.habits
+        add constraint habit_name_length check (char_length(name) between 1 and 60);
+
+      -- 2. Let a signed-in user delete their own account. Their habits go too (on delete cascade).
+      create or replace function public.delete_my_account()
+      returns void
+      language sql
+      security definer
+      set search_path = ''
+      as $$
+        delete from auth.users where id = (select auth.uid());
+      $$;
+
+      -- 3. Only signed-in users may call it.
+      revoke execute on function public.delete_my_account() from public, anon;
+      grant execute on function public.delete_my_account() to authenticated;
+      ```
+
+      Run only the new part (from `-- 2.`) in the Supabase SQL Editor.
+    success: Your database can now delete an account safely. Only its owner can trigger it, and only for themselves.
+    links:
+      - title: "Database functions"
+        url: https://supabase.com/docs/guides/database/functions
+        kind: docs
+        source: Supabase documentation
+        checked: "2026-12-21"
+
+  - id: delete-button
+    title: Add a Delete my account button
+    task: |
+      In **`habit-app/src/components/habit-list.tsx`**:
+
+      1. Add a state: `const [confirmDelete, setConfirmDelete] = useState(false);`
+      2. Add this function below `deleteHabit`:
+
+         ```tsx
+         const deleteAccount = async () => {
+           if (!confirmDelete) {
+             setConfirmDelete(true);
+             return;
+           }
+           const { error } = await supabase.rpc('delete_my_account');
+           if (error) {
+             setError(error.message);
+             setConfirmDelete(false);
+             return;
+           }
+           await supabase.auth.signOut();
+         };
+         ```
+
+      3. At the bottom, after the `FlatList`, add a footer with the button:
+
+         ```tsx
+         <View style={styles.footer}>
+           <Pressable onPress={deleteAccount} role="button" hitSlop={12}>
+             <Text style={styles.delete}>
+               {confirmDelete ? 'Tap again to delete your account forever' : 'Delete my account'}
+             </Text>
+           </Pressable>
+         </View>
+         ```
+
+      4. Add a `footer` style: `flexDirection: 'row'`, `justifyContent: 'space-between'`, `alignItems: 'center'`, `paddingTop: 8`.
+
+      Test it with a **spare account**: create a second account, add a habit, then delete the account. In Supabase, check **Authentication > Users**: it's gone, and so are its habits.
+    focus:
+      path: habit-app/src/components/habit-list.tsx
+    check:
+      type: all
+      checks:
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "rpc\\(\\s*['\"]delete_my_account['\"]\\s*\\)"
+          message: "Call the database function with supabase.rpc('delete_my_account')."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "rpc\\(\\s*['\"]delete_my_account['\"]\\s*\\)[\\s\\S]*?auth\\.signOut\\(\\)"
+          message: "After deleting the account, sign out with await supabase.auth.signOut()."
+        - type: fileMatches
+          path: habit-app/src/components/habit-list.tsx
+          pattern: "onPress=\\{\\s*deleteAccount\\s*\\}"
+          message: "Add a button that runs deleteAccount: <Pressable onPress={deleteAccount} ...>."
+    hints:
+      - "Use a spare account to test, not your main one. Deleting really is forever."
+      - "\"Could not find the function public.delete_my_account\" means the SQL from the last step didn't run yet."
+      - "The first tap only sets confirmDelete to true. The second tap does the deleting."
+    solution: |
+      **`src/components/habit-list.tsx`** (after this lesson)
+
+      ```tsx
+      import type { Session } from '@supabase/supabase-js';
+      import { useEffect, useState } from 'react';
+      import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+      import { isDoneOn, streak, type Habit } from '@/lib/habits';
+      import { supabase } from '@/lib/supabase';
+
+      type HabitRow = {
+        id: string;
+        name: string;
+        done_dates: string[];
+      };
+
+      const MAX_NAME_LENGTH = 60;
+
+      function todayString(): string {
+        const d = new Date();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${d.getFullYear()}-${month}-${day}`;
+      }
+
+      function toHabit(row: HabitRow): Habit {
+        return { name: row.name, doneDates: row.done_dates };
+      }
+
+      export default function HabitList({ session }: { session: Session }) {
+        const [habits, setHabits] = useState<HabitRow[]>([]);
+        const [text, setText] = useState('');
+        const [error, setError] = useState('');
+        const [confirmDelete, setConfirmDelete] = useState(false);
+        const today = todayString();
+
+        useEffect(() => {
+          const load = async () => {
+            const { data, error } = await supabase
+              .from('habits')
+              .select('id, name, done_dates')
+              .order('created_at');
+            if (error) {
+              setError(error.message);
+              return;
+            }
+            setHabits(data);
+          };
+          load();
+        }, []);
+
+        const addHabit = async () => {
+          const name = text.trim();
+          if (name === '') return;
+          if (name.length > MAX_NAME_LENGTH) {
+            setError(`Keep habit names to ${MAX_NAME_LENGTH} characters or fewer.`);
+            return;
+          }
+          const { data, error } = await supabase
+            .from('habits')
+            .insert({ name: name })
+            .select('id, name, done_dates')
+            .single();
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits([...habits, data]);
+          setText('');
+          setError('');
+        };
+
+        const toggleToday = async (row: HabitRow) => {
+          const doneDates = isDoneOn(toHabit(row), today)
+            ? row.done_dates.filter((d) => d !== today)
+            : [...row.done_dates, today];
+          const { error } = await supabase.from('habits').update({ done_dates: doneDates }).eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.map((h) => (h.id === row.id ? { ...h, done_dates: doneDates } : h)));
+        };
+
+        const deleteHabit = async (row: HabitRow) => {
+          const { error } = await supabase.from('habits').delete().eq('id', row.id);
+          if (error) {
+            setError(error.message);
+            return;
+          }
+          setHabits(habits.filter((h) => h.id !== row.id));
+        };
+
+        const deleteAccount = async () => {
+          if (!confirmDelete) {
+            setConfirmDelete(true);
+            return;
+          }
+          const { error } = await supabase.rpc('delete_my_account');
+          if (error) {
+            setError(error.message);
+            setConfirmDelete(false);
+            return;
+          }
+          await supabase.auth.signOut();
+        };
+
+        const renderHabit = ({ item }: { item: HabitRow }) => {
+          const done = isDoneOn(toHabit(item), today);
+          const days = streak(toHabit(item), today);
+          const streakText = days === 1 ? '1 day streak' : `${days} day streak`;
+          return (
+            <View style={styles.card}>
+              <Pressable
+                style={styles.cardMain}
+                onPress={() => toggleToday(item)}
+                role="checkbox"
+                aria-checked={done}
+                aria-label={`${item.name}, ${streakText}`}>
+                <Text style={[styles.habitName, done && styles.done]}>
+                  {done ? '✓ ' : '○ '}
+                  {item.name}
+                </Text>
+                <Text style={styles.streak}>{streakText}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => deleteHabit(item)}
+                role="button"
+                aria-label={`Delete ${item.name}`}
+                hitSlop={12}>
+                <Text style={styles.delete}>Delete</Text>
+              </Pressable>
+            </View>
+          );
+        };
+
+        return (
+          <View style={styles.container}>
+            <View style={styles.header}>
+              <Text style={styles.email}>{session.user.email}</Text>
+              <Pressable onPress={() => supabase.auth.signOut()} role="button" hitSlop={12}>
+                <Text style={styles.link}>Sign out</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.inputRow}>
+              <TextInput
+                style={styles.input}
+                placeholder="New habit, e.g. Drink water"
+                aria-label="New habit name"
+                maxLength={MAX_NAME_LENGTH}
+                value={text}
+                onChangeText={setText}
+                onSubmitEditing={addHabit}
+              />
+              <Pressable style={styles.button} onPress={addHabit} role="button" aria-label="Add habit">
+                <Text style={styles.buttonText}>Add</Text>
+              </Pressable>
+            </View>
+
+            {error !== '' && <Text style={styles.error}>{error}</Text>}
+
+            <FlatList
+              data={habits}
+              keyExtractor={(row) => row.id}
+              renderItem={renderHabit}
+              contentContainerStyle={styles.list}
+              ListEmptyComponent={<Text style={styles.empty}>No habits yet. Add your first one above.</Text>}
+            />
+
+            <View style={styles.footer}>
+              <Pressable onPress={deleteAccount} role="button" hitSlop={12}>
+                <Text style={styles.delete}>
+                  {confirmDelete ? 'Tap again to delete your account forever' : 'Delete my account'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        );
+      }
+
+      const styles = StyleSheet.create({
+        container: {
+          flex: 1,
+          padding: 20,
+          gap: 12,
+        },
+        header: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        },
+        email: {
+          color: '#555',
+        },
+        link: {
+          color: '#1f5fd6',
+          fontWeight: 'bold',
+        },
+        inputRow: {
+          flexDirection: 'row',
+          gap: 8,
+        },
+        input: {
+          flex: 1,
+          borderWidth: 1,
+          borderColor: '#ccc',
+          borderRadius: 12,
+          paddingHorizontal: 12,
+          paddingVertical: 10,
+          fontSize: 16,
+        },
+        button: {
+          backgroundColor: '#1f5fd6',
+          borderRadius: 12,
+          paddingHorizontal: 16,
+          justifyContent: 'center',
+        },
+        buttonText: {
+          color: '#fff',
+          fontWeight: 'bold',
+        },
+        error: {
+          color: '#c0392b',
+        },
+        empty: {
+          color: '#555',
+        },
+        list: {
+          gap: 8,
+        },
+        card: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          backgroundColor: '#fff',
+          borderRadius: 12,
+          padding: 16,
+          gap: 12,
+        },
+        cardMain: {
+          flex: 1,
+          gap: 4,
+        },
+        habitName: {
+          fontSize: 18,
+        },
+        done: {
+          color: '#2e7d32',
+          fontWeight: 'bold',
+        },
+        streak: {
+          color: '#555',
+        },
+        delete: {
+          color: '#c0392b',
+        },
+        footer: {
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          paddingTop: 8,
+        },
+      });
+      ```
+    success: People can now leave and take their data with them. That's a store requirement, and it's the right thing to do.
+    links:
+      - title: "Offering account deletion in your app (Apple)"
+        url: https://developer.apple.com/support/offering-account-deletion-in-your-app/
+        kind: docs
+        source: Apple Developer
+        checked: "2026-12-21"
+      - title: "Account deletion requirements (Google Play)"
+        url: https://support.google.com/googleplay/android-developer/answer/13327111
+        kind: docs
+        source: Google Play Console Help
+        checked: "2026-12-21"
+
+quiz:
+  - question: Why not put the secret key in the app to delete users?
+    options:
+      - Anyone can read an app's code, and the secret key can do anything to your project
+      - The secret key is too long
+      - Apps can't send keys
+    answer: 0
+    explanation: The secret key skips every security rule. In an app, anyone could take it. A careful database function does just the one job.
+  - question: What stops someone using delete_my_account to delete another person's account?
+    options:
+      - It only deletes where id equals auth.uid(), the caller's own id
+      - It asks for a password
+      - Nothing
+    answer: 0
+    explanation: auth.uid() is always the person making the request, so the function can only delete its caller.
+  - question: What does Google Play need that Apple doesn't?
+    options:
+      - A web page where people can ask for their account to be deleted
+      - A phone number
+      - A video of the deletion
+    answer: 0
+    explanation: Someone who already uninstalled your app needs a way to ask too. You'll add that page in the last lesson.
+
+links:
+  - title: "Database functions"
+    url: https://supabase.com/docs/guides/database/functions
+    kind: docs
+    source: Supabase documentation
+    checked: "2026-12-21"
+  - title: "Offering account deletion in your app (Apple)"
+    url: https://developer.apple.com/support/offering-account-deletion-in-your-app/
+    kind: docs
+    source: Apple Developer
+    checked: "2026-12-21"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+- Level 5, Ship it: An app everyone can use (screen readers, labels, contrast), Fast lists with FlatList, Never trust input (database check rules), Let people delete their account (a safe database function), Name it and build a real Android app file with EAS Build, and the final project: a privacy policy, the web version on EAS Hosting, a store listing and version 1.0.0.
+- Every level of the course is now available.
+- Explain an Error now covers database check rules, database functions that are missing or not allowed, and Expo Router screens it doesn't know yet.
+
 ## 0.6.0
 - Level 4, Pro skills: Git, Debugging, Testing your code, Accounts with Supabase, Your own database (Row Level Security with explicit grants), and the habit tracker project.
 - Explain an Error now covers Git identity, Supabase email limits, wrong passwords, database permission and security-rule errors.

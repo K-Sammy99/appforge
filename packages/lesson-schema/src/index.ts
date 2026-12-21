@@ -181,7 +181,7 @@ export const LEVELS: Record<number, { title: string; project: string }> = {
   2: { title: "Building screens", project: "To-do app" },
   3: { title: "Real apps", project: "Weather or expense app" },
   4: { title: "Pro skills", project: "Habit tracker with accounts" },
-  5: { title: "Ship it", project: "Your own app, published" },
+  5: { title: "Ship it", project: "Your habit tracker, published" },
 };
 
 /** Collects every path a check reads, so tools can tell which files a step is about. */
