@@ -116,7 +116,10 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
       debugLog?.(`saved: ${JSON.stringify(saved)}`);
       const params = new URLSearchParams({ preview: "true", platform: "web", theme: "light", hideQueryParams: "true" });
       frame.src = `https://snack.expo.dev/embedded/${saved.id}?${params}`;
-      status.textContent = problem;
+      status.textContent = problem || "Loading your app…";
+      frame.addEventListener("load", () => setTimeout(() => {
+        if (ticket === showing && !problem) status.textContent = "";
+      }, 4000), { once: true });
     } catch (e) {
       debugLog?.(`save failed: ${String(e)}`);
       status.textContent = "Couldn't reach Expo Snack. Check your internet connection, then press Update my app.";
