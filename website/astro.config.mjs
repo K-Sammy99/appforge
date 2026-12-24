@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 // One sidebar group per level that has lessons (lesson pages are generated from ../content).
 const LEVEL_TITLES = ["Setup and first win", "TypeScript basics", "Building screens", "Real apps", "Pro skills", "Ship it"];
@@ -12,6 +13,12 @@ const levelGroups = LEVEL_TITLES.flatMap((title, n) =>
 );
 
 export default defineConfig({
+  vite: {
+    resolve: {
+      // snack-sdk (the practice app's live preview) uses Node's "assert"; give the browser a small stand-in.
+      alias: { assert: fileURLToPath(new URL("./src/practice/shims/assert.ts", import.meta.url)) },
+    },
+  },
   site: "https://appforge-henna.vercel.app",
   integrations: [
     starlight({
