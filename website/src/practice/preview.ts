@@ -110,14 +110,17 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
     // Save only once Snack has fetched every package (each gets a "handle"),
     // or the saved copy can't find them. Give up waiting after a minute.
     const started = Date.now();
+    let lastWait = "";
     for (;;) {
       await new Promise((r) => setTimeout(r, 1000));
       if (ticket !== showing) return;
       const state = snack.getState();
       const pending = Object.entries(state.dependencies ?? {})
-        .filter(([, d]) => !(d as { handle?: string }).handle && !(d as { error?: Error }).error)
+        // Expo's own modules are built into Snack's runtime and never get a handle.
+        .filter(([n, d]) => !/^(@expo\/|expo-|expo$)/.test(n) && !(d as { handle?: string }).handle && !(d as { error?: Error }).error)
         .map(([n]) => n);
-      debugLog?.(`waiting for: ${pending.join(", ") || "nothing"}`);
+      const line = `waiting for: ${pending.join(", ") || "nothing"}`;
+      if (line !== lastWait) debugLog?.((lastWait = line));
       const waiting = pending.length > 0 || Object.entries(state.missingDependencies ?? {}).some(([n, m]) => m.wantedVersion && !state.dependencies[n]);
       if (!waiting || Date.now() - started > 60_000) break;
       status.textContent = "Getting your app's packages ready…";
