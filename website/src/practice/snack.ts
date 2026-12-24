@@ -9,7 +9,7 @@ const BUILT_IN = new Set(["expo", "react", "react-dom", "react-native", "react-n
 // What an Expo Router app needs in Snack.
 const ROUTER_DEPS = ["expo-router", "expo-constants", "expo-linking", "react-native-safe-area-context", "react-native-screens"];
 // Files Snack doesn't run, or that would confuse it.
-const SKIP = /(^|\/)(package(-lock)?\.json|app\.json|eas\.json|tsconfig\.json|expo-env\.d\.ts|\.gitignore|\.env[^/]*|[^/]+\.(md|sql))$|^(supabase|scripts|assets|\.vscode)\//;
+const SKIP = /(^|\/)(package(-lock)?\.json|app\.json|eas\.json|tsconfig\.json|expo-env\.d\.ts|\.gitignore|\.env[^/]*|[^/]+\.(md|sql))$|^(supabase|scripts|assets|\.vscode)\/|(^|\/)(node_modules|\.git|\.expo|dist)\//;
 
 function parseEnv(text: string | undefined): Record<string, string> {
   const out: Record<string, string> = {};

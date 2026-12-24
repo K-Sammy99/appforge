@@ -6,7 +6,8 @@ AppForge is a VS Code extension plus a website. The extension opens lessons besi
 
 - 🌐 **Website:** https://appforge-henna.vercel.app
 - 🧩 **Install the extension:** see [Start here](https://appforge-henna.vercel.app/start-here/)
-- 💸 **Free forever.** No accounts, no tracking: progress stays on your computer.
+- 🖥️ **Or practise in your browser:** every lesson has a practice page (`/practice/<lesson>/`) with an editor, the same "Check my work" checks as VS Code, and a live preview of your app through [Expo Snack](https://snack.expo.dev), which you can also open on your phone. Steps that need a terminal are marked "VS Code".
+- 💸 **Free forever.** No accounts, no tracking: progress stays on your computer. (The live preview sends that app's code to Expo Snack to run it, and says so.)
 
 > **Status:** all six levels (35 lessons) are ready, from installing VS Code to publishing your app.
 
