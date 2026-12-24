@@ -494,6 +494,10 @@ export function start() {
       else {
         const { startPreview } = await import("./preview");
         preview = startPreview(phone, phoneBox, app, `AppForge: ${lesson.title}`);
+        // On big screens the running app gets its own row below: bring it into view.
+        if (window.matchMedia("(min-width: 1101px)").matches) {
+          requestAnimationFrame(() => phone.closest("section, .pa-preview")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+        }
       }
       runApp.textContent = "Update my app";
     } catch (e) {

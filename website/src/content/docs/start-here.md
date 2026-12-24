@@ -50,9 +50,11 @@ From here, AppForge guides you. Read each step, do it, and press **Check my work
 
 ## Or learn in your browser
 
-Every lesson is also on this website, in full: the explanation, every step, hints, solutions, a quiz and links to videos. Do the steps in VS Code (or any code editor), then compare your work with the solution. Tick each step as you finish it, and this website remembers your progress on this computer.
+Every lesson is also on this website, in full: the explanation, every step, hints, solutions, a quiz and links to videos. Tick each step as you finish it, and this website remembers your progress on this computer.
 
-The one thing only the extension can do is **check your work for you** and point at what's missing. You can switch between the two at any time.
+Each lesson also has a **practice page**, with no install at all. It has the lesson's steps, your files, a code editor and a **Check my work** button that runs the same checks as the extension. For app lessons, **Run my app** shows your app running in [Expo Snack](https://snack.expo.dev), Expo's free online player, with a QR code to open it on your phone. A few steps need a real terminal (installing Node.js, Git): those are marked **VS Code**. Open a practice page from the top of any lesson.
+
+You can switch between VS Code, the lesson pages and the practice pages at any time.
 
 [Go to the course](/course/)
 

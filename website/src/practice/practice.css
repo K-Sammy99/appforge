@@ -668,6 +668,24 @@ h2 {
   body {
     height: 100vh;
   }
+  /* Once the app is running, Snack's embed shows the code beside the app and
+     needs the full width: the preview moves to its own row under the others. */
+  body:has(.pa-snack) {
+    height: auto;
+    min-height: 100vh;
+  }
+  .pa-layout.pa-has-app:has(.pa-snack) {
+    grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.6fr);
+  }
+  .pa-layout.pa-has-app:has(.pa-snack) .pa-steps,
+  .pa-layout.pa-has-app:has(.pa-snack) .pa-code {
+    height: calc(100vh - 5.5rem);
+    min-height: 520px;
+  }
+  .pa-layout.pa-has-app:has(.pa-snack) .pa-preview {
+    grid-column: 1 / -1;
+    min-height: 700px;
+  }
 }
 
 .pa-preview-debug {
