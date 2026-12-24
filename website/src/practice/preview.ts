@@ -51,31 +51,20 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
     stopDebug = () => window.removeEventListener("message", onMessage);
   }
 
-  const webPreviewRef = { current: frame.contentWindow as Window | null };
   const snack = new Snack({
     sdkVersion: SDK,
     name,
     files: app.files,
     dependencies: dependencies(app),
-    webPreviewRef,
     online: true,
     codeChangesDelay: 500,
   });
 
   const added = new Set<string>();
-  let playerUrl = "";
   let shownUrl = "";
   let qrFor = "";
-  let clientsSeen = -1;
+  let problem = "";
   const onState = (state: ReturnType<typeof snack.getState>) => {
-    // Compare with the address we set, not frame.src: the browser rewrites src
-    // slightly, and setting it again would reload the player every time.
-    if (state.webPreviewURL && state.webPreviewURL !== playerUrl) {
-      playerUrl = state.webPreviewURL;
-      debugLog?.(`player: ${playerUrl}`);
-      frame.src = playerUrl;
-      webPreviewRef.current = frame.contentWindow;
-    }
     // Packages that the app's packages need in turn: add them, as Snack's own site does.
     const wanted = Object.entries(state.missingDependencies ?? {}).filter(([n, m]) => m.wantedVersion && !added.has(n));
     if (wanted.length) {
@@ -86,9 +75,12 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
     const errors = Object.entries(state.dependencies ?? {})
       .filter(([, d]) => (d as { error?: Error }).error)
       .map(([n]) => n);
-    if (errors.length) status.textContent = `Snack couldn't load ${errors.join(", ")}. Check the package names in your imports.`;
-    else if (missing.length) status.textContent = `Your app also needs ${missing.join(", ")}.`;
-    else status.textContent = "";
+    problem = errors.length
+      ? `Snack couldn't load ${errors.join(", ")}. Check the package names in your imports.`
+      : missing.length
+        ? `Your app also needs ${missing.join(", ")}.`
+        : "";
+    if (problem) status.textContent = problem;
     if (phoneBox && state.url && state.url !== qrFor) {
       qrFor = state.url;
       QRCode.toDataURL(state.url, { margin: 1, width: 168 })
@@ -96,19 +88,41 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
           if (shownUrl === state.url) return;
           shownUrl = state.url;
           phoneBox.hidden = false;
-          phoneBox.innerHTML = `<img src="${src}" width="120" height="120" alt="QR code that opens your app in Expo Go" /><p><strong>On your phone:</strong> install <a href="https://expo.dev/go" target="_blank" rel="noopener">Expo Go</a>, then scan this code with your camera (iPhone) or with Expo Go (Android).</p>`;
+          phoneBox.innerHTML = `<img src="${src}" width="120" height="120" alt="QR code that opens your app in Expo Go" /><p><strong>On your phone:</strong> install <a href="https://expo.dev/go" target="_blank" rel="noopener">Expo Go</a>, then scan this code with your camera (iPhone) or with Expo Go (Android). It updates as you change your code.</p>`;
         })
         .catch(() => undefined);
     }
   };
-  // The listener only hears changes, and the first state already has the
-  // player's address, so handle the current state once too.
+  // The listener only hears changes, so handle the current state once too.
   const unsubscribe = snack.addStateListener((state) => onState(state));
   onState(snack.getState());
   const logs = snack.addLogListener((log) => {
     debugLog?.(`log ${log.type}: ${String(log.message)}`);
     if (log.type === "error") status.textContent = `Your app has an error: ${String(log.message).split("\n")[0].slice(0, 200)}`;
   });
+
+  // The page shows the app with Snack's own embed: save a copy of the app to
+  // Snack, then load that copy. This works for apps of any size.
+  let showing = 0;
+  async function show() {
+    const ticket = ++showing;
+    status.textContent = "Starting your app…";
+    // Let Snack settle which packages the app needs before saving.
+    await new Promise((r) => setTimeout(r, 1500));
+    if (ticket !== showing) return;
+    try {
+      const saved = await snack.saveAsync({ ignoreUser: true });
+      if (ticket !== showing) return;
+      debugLog?.(`saved: ${JSON.stringify(saved)}`);
+      const params = new URLSearchParams({ preview: "true", platform: "web", theme: "light", hideQueryParams: "true" });
+      frame.src = `https://snack.expo.dev/embedded/${saved.id}?${params}`;
+      status.textContent = problem;
+    } catch (e) {
+      debugLog?.(`save failed: ${String(e)}`);
+      status.textContent = "Couldn't reach Expo Snack. Check your internet connection, then press Update my app.";
+    }
+  }
+  void show();
 
   return {
     update(next) {
@@ -121,12 +135,10 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
         ]) as Parameters<typeof snack.updateFiles>[0]
       );
       snack.updateDependencies(dependencies(next));
-      status.textContent = "Updating…";
-      setTimeout(() => {
-        if (status.textContent === "Updating…") status.textContent = "";
-      }, 2500);
+      void show();
     },
     stop() {
+      showing++;
       unsubscribe();
       logs();
       stopDebug();
