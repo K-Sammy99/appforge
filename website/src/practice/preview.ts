@@ -44,6 +44,7 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
     host.parentElement?.append(pre);
     debugLog = (line) => {
       pre.textContent += line.slice(0, 300) + "\n";
+      pre.hidden = false;
     };
     const onMessage = (e: MessageEvent) => debugLog?.(`message from ${e.origin}: ${String(e.data)}`);
     window.addEventListener("message", onMessage);
@@ -66,7 +67,7 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
   let shownUrl = "";
   let qrFor = "";
   let clientsSeen = -1;
-  const unsubscribe = snack.addStateListener((state) => {
+  const onState = (state: ReturnType<typeof snack.getState>) => {
     // Compare with the address we set, not frame.src: the browser rewrites src
     // slightly, and setting it again would reload the player every time.
     if (state.webPreviewURL && state.webPreviewURL !== playerUrl) {
@@ -99,7 +100,11 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
         })
         .catch(() => undefined);
     }
-  });
+  };
+  // The listener only hears changes, and the first state already has the
+  // player's address, so handle the current state once too.
+  const unsubscribe = snack.addStateListener((state) => onState(state));
+  onState(snack.getState());
   const logs = snack.addLogListener((log) => {
     debugLog?.(`log ${log.type}: ${String(log.message)}`);
     if (log.type === "error") status.textContent = `Your app has an error: ${String(log.message).split("\n")[0].slice(0, 200)}`;
