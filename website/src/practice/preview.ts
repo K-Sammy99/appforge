@@ -114,8 +114,11 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
       await new Promise((r) => setTimeout(r, 1000));
       if (ticket !== showing) return;
       const state = snack.getState();
-      const deps = Object.values(state.dependencies ?? {}) as { handle?: string; error?: Error }[];
-      const waiting = deps.some((d) => !d.handle && !d.error) || Object.entries(state.missingDependencies ?? {}).some(([n, m]) => m.wantedVersion && !state.dependencies[n]);
+      const pending = Object.entries(state.dependencies ?? {})
+        .filter(([, d]) => !(d as { handle?: string }).handle && !(d as { error?: Error }).error)
+        .map(([n]) => n);
+      debugLog?.(`waiting for: ${pending.join(", ") || "nothing"}`);
+      const waiting = pending.length > 0 || Object.entries(state.missingDependencies ?? {}).some(([n, m]) => m.wantedVersion && !state.dependencies[n]);
       if (!waiting || Date.now() - started > 60_000) break;
       status.textContent = "Getting your app's packages ready…";
     }
