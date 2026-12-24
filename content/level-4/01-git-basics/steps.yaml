@@ -1,5 +1,6 @@
 steps:
   - id: install-git
+    terminal: true
     title: Install Git
     task: |
       Check whether you have Git: click **Check my setup** at the bottom of this panel.
@@ -25,6 +26,7 @@ steps:
         checked: "2026-12-20"
 
   - id: create-project
+    terminal: true
     title: Tell Git who you are, and create the project
     task: |
       Git labels every commit with your name and email. Tell it once (use your own details):
@@ -73,6 +75,7 @@ steps:
         checked: "2026-12-20"
 
   - id: first-commit
+    terminal: true
     title: Make your first commit
     task: |
       Inside `habit-app`, see what changed, then save it:
@@ -111,6 +114,7 @@ steps:
         checked: "2026-12-20"
 
   - id: second-commit
+    terminal: true
     title: Change something, then commit it
     task: |
       1. In `src/app/_layout.tsx`, give the home screen a title:

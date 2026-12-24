@@ -1,0 +1,147 @@
+---
+// The browser practice app: one page per lesson, with the lesson's starting
+// files, a code editor, "Check my work" and a live app preview.
+// Its data comes from generated/practice.json, written by scripts/build-content.ts.
+import fs from "node:fs";
+import path from "node:path";
+import "../../practice/practice.css";
+
+export function getStaticPaths() {
+  const file = path.resolve(process.cwd(), "..", "generated", "practice.json");
+  const lessons = JSON.parse(fs.readFileSync(file, "utf8"));
+  return lessons.map((lesson: { id: string }) => ({ params: { lesson: lesson.id }, props: { lesson } }));
+}
+
+const { lesson } = Astro.props as {
+  lesson: {
+    id: string;
+    level: number;
+    title: string;
+    summary: string;
+    lessonUrl: string;
+    apps: { dir: string }[];
+    steps: { id: string; title: string; mode: string }[];
+    prev?: { id: string; title: string };
+    next?: { id: string; title: string };
+  };
+};
+const data = JSON.stringify(lesson).replace(/</g, "\\u003c");
+const browserSteps = lesson.steps.filter((s) => s.mode === "browser").length;
+const hasApp = lesson.apps.length > 0;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Practise: {lesson.title} | AppForge</title>
+    <meta name="description" content={`Practise "${lesson.title}" in your browser: ${lesson.summary}`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <a class="pa-skip" href="#pa-steps">Skip to the steps</a>
+    <header class="pa-bar">
+      <a class="pa-brand" href="/" aria-label="AppForge home">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <span>AppForge</span>
+      </a>
+      <div class="pa-title">
+        <span class="pa-kicker">Practice · Level {lesson.level}</span>
+        <h1>{lesson.title}</h1>
+      </div>
+      <nav class="pa-nav" aria-label="Lesson">
+        <a href={lesson.lessonUrl}>Read the lesson</a>
+        {lesson.prev && <a href={`/practice/${lesson.prev.id}/`} rel="prev" title={lesson.prev.title}>← Previous</a>}
+        {lesson.next && <a href={`/practice/${lesson.next.id}/`} rel="next" title={lesson.next.title}>Next →</a>}
+      </nav>
+    </header>
+
+    <div class="pa-tabs" role="tablist" aria-label="Panels">
+      <button role="tab" aria-selected="true" data-panel="steps" id="tab-steps" aria-controls="pa-steps">Steps</button>
+      <button role="tab" aria-selected="false" data-panel="code" id="tab-code" aria-controls="pa-code">Code</button>
+      {hasApp && <button role="tab" aria-selected="false" data-panel="preview" id="tab-preview" aria-controls="pa-preview">App</button>}
+    </div>
+
+    <main class:list={["pa-layout", { "pa-has-app": hasApp }]}>
+      <section class="pa-panel pa-steps" id="pa-steps" aria-label="Steps" data-panel="steps">
+        <p class="pa-intro">
+          {browserSteps === lesson.steps.length
+            ? "Every step of this lesson works right here. Do each step in the editor, then press Check my work."
+            : browserSteps === 0
+              ? "This lesson happens in the terminal on your own computer, so do it in VS Code with the AppForge extension. You can still read every step here."
+              : `${browserSteps} of ${lesson.steps.length} steps work right here. The others run commands on your own computer, so do those in VS Code.`}
+          {" "}The instructions are written for VS Code: here, use the file list and editor instead, and your work saves by itself.
+        </p>
+        <ol class="pa-steplist" id="pa-steplist"></ol>
+        <article class="pa-step" id="pa-step" aria-live="polite"></article>
+      </section>
+
+      <section class="pa-panel pa-code" id="pa-code" aria-label="Your files" data-panel="code">
+        <div class="pa-files">
+          <div class="pa-files-head">
+            <h2>Files</h2>
+            <div class="pa-file-actions">
+              <button type="button" id="pa-new-file" title="New file">+ File</button>
+              <button type="button" id="pa-new-folder" title="New folder">+ Folder</button>
+            </div>
+          </div>
+          <ul class="pa-tree" id="pa-tree" aria-label="Files in your practice folder"></ul>
+          <div class="pa-files-foot">
+            <button type="button" id="pa-rename">Rename</button>
+            <button type="button" id="pa-delete">Delete</button>
+            <button type="button" id="pa-reset" title="Put back this lesson's starting files">Start over</button>
+          </div>
+          <div class="pa-carry" id="pa-carry" hidden></div>
+        </div>
+        <div class="pa-editor-wrap">
+          <div class="pa-editor-head">
+            <span id="pa-filename" class="pa-filename">No file open</span>
+            <span id="pa-saved" class="pa-saved" aria-live="polite"></span>
+            <button type="button" id="pa-run" class="pa-run" hidden>▶ Run</button>
+          </div>
+          <div id="pa-editor" class="pa-editor"></div>
+          <div class="pa-console" id="pa-console" hidden>
+            <div class="pa-console-head">
+              <span>Output</span>
+              <button type="button" id="pa-console-close" aria-label="Close the output">×</button>
+            </div>
+            <pre id="pa-output" aria-live="polite"></pre>
+          </div>
+        </div>
+      </section>
+
+      {
+        hasApp && (
+          <section class="pa-panel pa-preview" id="pa-preview" aria-label="Your app" data-panel="preview">
+            <div class="pa-preview-head">
+              <h2>Your app</h2>
+              <button type="button" id="pa-preview-run" class="pa-primary">Run my app</button>
+            </div>
+            <div class="pa-phone" id="pa-phone">
+              <p class="pa-preview-empty" id="pa-preview-empty">
+                Press <strong>Run my app</strong> to see it running. Press it again after you change your code.
+              </p>
+            </div>
+            <p class="pa-preview-note">
+              The preview runs on <a href="https://snack.expo.dev" target="_blank" rel="noopener">Expo Snack</a>, Expo's free
+              online player, so your app's code is sent to Expo to run it. Choose <strong>My Device</strong> under the preview
+              to open it on your phone with Expo Go.
+              <span id="pa-preview-env"></span>
+            </p>
+            <p class="pa-preview-open">
+              <a id="pa-snack-open" href="https://snack.expo.dev" target="_blank" rel="noopener">Open in Snack ↗</a>
+            </p>
+          </section>
+        )
+      }
+    </main>
+
+    <script type="application/json" id="pa-data" set:html={data} />
+    <script>
+      import { start } from "../../practice/app";
+      start();
+    </script>
+  </body>
+</html>

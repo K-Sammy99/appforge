@@ -1,5 +1,6 @@
 steps:
   - id: create
+    terminal: true
     title: Create the project
     task: |
       In a terminal **at your practice folder**, create the app. This time, **don't** add `--template`, so you get the default template with Expo Router:
@@ -36,6 +37,7 @@ steps:
         checked: "2026-12-20"
 
   - id: reset
+    terminal: true
     title: Clear out the example code
     task: |
       Go into the project and run its reset script:

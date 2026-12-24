@@ -1,0 +1,624 @@
+/* AppForge practice app. Colours match the website: navy, blue and gold. */
+:root {
+  --pa-navy: #0b1426;
+  --pa-blue: #1f5fd6;
+  --pa-blue-soft: #e8f0ff;
+  --pa-gold: #f2b632;
+  --pa-bg: #f4f6fb;
+  --pa-panel: #ffffff;
+  --pa-text: #1b2333;
+  --pa-muted: #555e70;
+  --pa-line: #d9dee8;
+  --pa-green: #2e7d32;
+  --pa-red: #b3261e;
+  --pa-radius: 10px;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--pa-text);
+  background: var(--pa-bg);
+  display: flex;
+  flex-direction: column;
+}
+a {
+  color: var(--pa-blue);
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--pa-gold);
+  outline-offset: 2px;
+}
+.pa-skip {
+  position: absolute;
+  left: -999px;
+}
+.pa-skip:focus {
+  left: 1rem;
+  top: 0.5rem;
+  z-index: 10;
+  background: #fff;
+  padding: 0.4rem 0.8rem;
+}
+
+/* Top bar */
+.pa-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.55rem 1rem;
+  background: var(--pa-navy);
+  color: #fff;
+}
+.pa-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}
+.pa-title {
+  flex: 1;
+  min-width: 0;
+}
+.pa-title h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pa-kicker {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--pa-gold);
+}
+.pa-step .pa-kicker {
+  color: var(--pa-blue);
+}
+.pa-nav {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.pa-nav a {
+  color: #dbe6ff;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.pa-nav a:hover {
+  text-decoration: underline;
+}
+
+/* Layout: three panels side by side on big screens, tabs on small ones */
+.pa-tabs {
+  display: none;
+}
+.pa-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.6fr);
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+.pa-layout.pa-has-app {
+  grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.45fr) 340px;
+}
+.pa-panel {
+  background: var(--pa-panel);
+  border: 1px solid var(--pa-line);
+  border-radius: var(--pa-radius);
+  min-height: 0;
+  overflow: auto;
+}
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+
+/* Steps */
+.pa-steps {
+  padding: 1rem;
+}
+.pa-intro {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  color: var(--pa-muted);
+  background: var(--pa-blue-soft);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+.pa-steplist {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.pa-stepbtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: start;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pa-text);
+}
+.pa-stepbtn:hover {
+  background: var(--pa-bg);
+}
+.pa-stepbtn.pa-active {
+  border-color: var(--pa-blue);
+  background: var(--pa-blue-soft);
+  font-weight: 600;
+}
+.pa-num {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--pa-line);
+}
+.pa-done .pa-num {
+  background: var(--pa-green);
+  color: #fff;
+}
+.pa-badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 99px;
+  background: #fff3d6;
+  color: #6b4b00;
+  white-space: nowrap;
+}
+.pa-step {
+  border-top: 1px solid var(--pa-line);
+  padding-top: 0.9rem;
+}
+.pa-step h2 {
+  outline: none;
+}
+.pa-task :where(p, ul, ol) {
+  margin: 0.5rem 0;
+}
+.pa-task pre,
+.pa-solution pre,
+.pa-hints pre {
+  background: #0f1b33;
+  color: #e6edf7;
+  padding: 0.7rem 0.8rem;
+  border-radius: 8px;
+  overflow: auto;
+  font-size: 0.85rem;
+}
+.pa-step code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+.pa-step :not(pre) > code {
+  background: var(--pa-bg);
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+}
+.pa-notice {
+  margin: 0.5rem 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: #fff3d6;
+  color: #4a3500;
+  font-size: 0.9rem;
+}
+.pa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0.5rem;
+}
+.pa-primary,
+.pa-secondary {
+  border-radius: 8px;
+  padding: 0.5rem 0.95rem;
+  font-weight: 600;
+  border: 1px solid var(--pa-blue);
+}
+.pa-primary {
+  background: var(--pa-blue);
+  color: #fff;
+}
+.pa-primary:hover {
+  background: #194eb0;
+}
+.pa-primary:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.pa-secondary {
+  background: #fff;
+  color: var(--pa-blue);
+}
+.pa-secondary:hover {
+  background: var(--pa-blue-soft);
+}
+.pa-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--pa-blue);
+  text-decoration: underline;
+  font-weight: 600;
+}
+.pa-result:empty {
+  display: none;
+}
+.pa-result {
+  margin: 0.5rem 0;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid;
+}
+.pa-result :where(p) {
+  margin: 0.25rem 0;
+  display: inline;
+}
+.pa-pass {
+  border-color: var(--pa-green);
+  background: #eaf5eb;
+  color: #1b4d1e;
+}
+.pa-fail {
+  border-color: var(--pa-red);
+  background: #fdeceb;
+  color: #6b1712;
+}
+.pa-hints {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--pa-bg);
+  border-radius: 8px;
+}
+.pa-hints h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.pa-hints ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+.pa-solution {
+  margin: 0.75rem 0;
+  border: 1px solid var(--pa-line);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+}
+.pa-solution summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.pa-stepnav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--pa-line);
+}
+
+/* Files and editor */
+.pa-code {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  overflow: hidden;
+}
+.pa-files {
+  border-right: 1px solid var(--pa-line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #fafbfd;
+}
+.pa-files-head {
+  padding: 0.6rem 0.6rem 0.3rem;
+}
+.pa-files-head h2 {
+  font-size: 0.95rem;
+  margin-bottom: 0.35rem;
+}
+.pa-file-actions,
+.pa-files-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.pa-file-actions button,
+.pa-files-foot button {
+  font-size: 0.8rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--pa-line);
+  background: #fff;
+  border-radius: 6px;
+  color: var(--pa-text);
+}
+.pa-files-foot {
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid var(--pa-line);
+}
+.pa-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0.2rem 0;
+  flex: 1;
+  overflow: auto;
+  font-size: 0.88rem;
+}
+.pa-tree-dir {
+  color: var(--pa-muted);
+  padding: 0.15rem 0.5rem;
+  font-weight: 600;
+}
+.pa-tree-empty {
+  padding: 0.5rem;
+  color: var(--pa-muted);
+  font-size: 0.85rem;
+}
+.pa-tree-file {
+  width: 100%;
+  text-align: start;
+  border: none;
+  background: none;
+  padding: 0.2rem 0.5rem;
+  color: var(--pa-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pa-tree-file:hover {
+  background: var(--pa-blue-soft);
+}
+.pa-tree-file.pa-active {
+  background: var(--pa-blue);
+  color: #fff;
+}
+.pa-carry {
+  margin: 0.5rem;
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  background: var(--pa-blue-soft);
+  border-radius: 8px;
+}
+.pa-carry p {
+  margin: 0 0 0.4rem;
+}
+.pa-editor-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.pa-editor-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--pa-line);
+}
+.pa-filename {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pa-saved {
+  font-size: 0.78rem;
+  color: var(--pa-muted);
+}
+.pa-run {
+  margin-left: auto;
+  background: var(--pa-green);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.3rem 0.8rem;
+  font-weight: 600;
+}
+.pa-editor {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.pa-editor .cm-editor {
+  height: 100%;
+  font-size: 14px;
+}
+.pa-editor .cm-editor.cm-focused {
+  outline: none;
+}
+.pa-console {
+  border-top: 1px solid var(--pa-line);
+  max-height: 40%;
+  display: flex;
+  flex-direction: column;
+  background: #0f1b33;
+  color: #e6edf7;
+}
+.pa-console-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  color: #aab6cc;
+}
+.pa-console-head button {
+  background: none;
+  border: none;
+  color: #aab6cc;
+  font-size: 1.1rem;
+}
+.pa-console pre {
+  margin: 0;
+  padding: 0.4rem 0.75rem 0.75rem;
+  overflow: auto;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+.pa-muted {
+  color: #8f9bb3;
+}
+.pa-err {
+  color: #ff9b94;
+}
+.pa-explain {
+  color: #ffe08a;
+  white-space: normal;
+}
+
+/* Preview */
+.pa-preview {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.pa-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pa-preview-head h2 {
+  margin: 0;
+}
+.pa-phone {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  border: 1px solid var(--pa-line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fafbfd;
+}
+.pa-preview-empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  color: var(--pa-muted);
+  text-align: center;
+}
+/* Snack's embed shows its own editor on the left and the running app on the right.
+   AppForge already has an editor, so only the app side (the right-hand part) is shown. */
+.pa-snack {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  width: 1040px;
+  height: calc(100% + 48px);
+  border: 0;
+}
+.pa-preview-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--pa-muted);
+}
+.pa-preview-open {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 1100px) {
+  .pa-layout.pa-has-app {
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.5fr);
+  }
+  .pa-layout.pa-has-app .pa-preview {
+    grid-column: 1 / -1;
+    min-height: 560px;
+  }
+}
+@media (max-width: 860px) {
+  body {
+    height: auto;
+    min-height: 100%;
+  }
+  .pa-nav a[rel] {
+    display: none;
+  }
+  .pa-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem 0;
+  }
+  .pa-tabs button {
+    flex: 1;
+    padding: 0.5rem;
+    border: 1px solid var(--pa-line);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    background: #e9edf5;
+    color: var(--pa-text);
+    font-weight: 600;
+  }
+  .pa-tabs button[aria-selected="true"] {
+    background: #fff;
+    color: var(--pa-blue);
+  }
+  .pa-layout,
+  .pa-layout.pa-has-app {
+    display: block;
+    padding: 0 0.75rem 0.75rem;
+  }
+  .pa-panel {
+    display: none;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  body[data-panel="steps"] .pa-steps,
+  body[data-panel="code"] .pa-code,
+  body[data-panel="preview"] .pa-preview {
+    display: block;
+  }
+  body[data-panel="code"] .pa-code {
+    display: grid;
+    grid-template-columns: 1fr;
+    height: 75vh;
+  }
+  .pa-files {
+    border-right: none;
+    border-bottom: 1px solid var(--pa-line);
+    max-height: 30vh;
+  }
+  body[data-panel="preview"] .pa-preview {
+    display: flex;
+    height: 80vh;
+  }
+}
+@media (min-width: 861px) {
+  body {
+    height: 100vh;
+  }
+}

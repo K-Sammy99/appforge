@@ -1,5 +1,6 @@
 steps:
   - id: mkdir
+    terminal: true
     title: Make a folder with a command
     task: |
       Open the terminal (**Terminal → New Terminal**), type this command, and press **Enter**:
@@ -32,6 +33,7 @@ steps:
         checked: "2026-12-20"
 
   - id: cd-and-mkdir
+    terminal: true
     title: Go into the folder and make another one
     task: |
       Move **into** `terminal-practice` with `cd`, then make a folder called `level-up` inside it:
@@ -64,6 +66,7 @@ steps:
         checked: "2026-12-20"
 
   - id: echo-file
+    terminal: true
     title: Make a file with a command
     task: |
       You're still inside `terminal-practice`. Make a file called `note.txt` with some text in it:
@@ -89,6 +92,7 @@ steps:
     links: []
 
   - id: mv-rename
+    terminal: true
     title: Rename a file with mv
     task: |
       Rename `note.txt` to `renamed.txt`:
@@ -121,6 +125,7 @@ steps:
         checked: "2026-12-20"
 
   - id: cd-up
+    terminal: true
     title: Go back up
     task: |
       Go back up to your practice folder with `cd ..` (two dots), then make one last folder there:

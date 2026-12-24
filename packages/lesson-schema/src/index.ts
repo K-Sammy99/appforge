@@ -132,6 +132,12 @@ export const StepSchema = z.object({
   solution: z.string().min(1),
   /** Shown when the check passes. */
   success: z.string().min(1),
+  /**
+   * True when the step is done by running commands on the learner's own computer
+   * (installing tools, creating a project, npm install). The browser practice app
+   * can't do those, so it points the learner to VS Code for this step.
+   */
+  terminal: z.boolean().optional(),
   links: z.array(LinkSchema).default([]),
 });
 export type Step = z.infer<typeof StepSchema>;

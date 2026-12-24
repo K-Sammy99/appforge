@@ -51,6 +51,7 @@ steps:
         checked: "2026-12-20"
 
   - id: install
+    terminal: true
     title: Install the Supabase packages
     task: |
       Stop your app if it's running (**Ctrl+C**). Inside `habit-app`:

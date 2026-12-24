@@ -1,5 +1,6 @@
 steps:
   - id: create
+    terminal: true
     title: Create the app
     task: |
       Open a terminal **in your practice folder** (the prompt should end with your practice folder's name) and run:
@@ -48,6 +49,7 @@ steps:
         checked: "2026-12-20"
 
   - id: explore
+    terminal: true
     title: Find your app's words
     task: |
       In the Explorer, open **`my-first-app/App.tsx`**. Somewhere in it is the sentence your app shows on screen, between `<Text>` and `</Text>`.
@@ -70,6 +72,7 @@ steps:
     links: []
 
   - id: web-support
+    terminal: true
     title: Add support for the web browser
     task: |
       So that everyone can see their app in a browser, add three web packages. In the terminal, go into your app's folder and install them:
@@ -103,6 +106,7 @@ steps:
         checked: "2026-12-20"
 
   - id: run
+    terminal: true
     title: See your app running
     task: |
       Click **▶ Run my app** at the bottom of the AppForge panel. (Or type `npx expo start` in a terminal inside `my-first-app`.)

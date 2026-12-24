@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { Tool } from "@appforge/lesson-schema";
-import type { PracticeFolder } from "./index";
+import type { PracticeFolder } from "./core";
 import { runNodeFile } from "./runner";
 
 export function diskFolder(root: string, tools: Partial<Record<Tool, string>> = {}): PracticeFolder {

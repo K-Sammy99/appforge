@@ -27,6 +27,7 @@ import { tmpdir } from "node:os";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT = path.join(ROOT, "content");
 const OUT_JSON = path.join(ROOT, "generated", "lessons.json");
+const OUT_PRACTICE = path.join(ROOT, "generated", "practice.json");
 const SITE_DOCS = path.join(ROOT, "website", "src", "content", "docs");
 
 export interface BuiltLesson extends Lesson {
@@ -189,6 +190,8 @@ export function lessonPage(l: Lesson): string {
     "**Here in your browser:** read on, do each step in VS Code or any code editor, compare your work with the solution, and tick the step when it's done. This site remembers your progress on this computer.",
     "",
     "**In the AppForge extension for VS Code:** the same lesson, and it checks your work for you. See [Start here](/start-here/).",
+    "",
+    `**Practise here, no install needed:** [open this lesson in the practice app](/practice/${l.id}/). Write the code in your browser, press **Check my work**, and see your app running.`,
     ":::",
     "",
     `<p class="af-progress" data-lesson="${l.id}" data-steps="${l.steps.length}"></p>`,
@@ -304,6 +307,9 @@ async function writeOutputs(lessons: Lesson[]) {
     await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(path.join(dir, `${l.id}.md`), lessonPage(l));
   }
+  // The browser practice app (website/src/pages/practice) reads this at build time.
+  const { practiceData } = await import("./practice.ts");
+  await fs.writeFile(OUT_PRACTICE, JSON.stringify(await practiceData(lessons, (l) => toBuilt(l).html)));
   await fs.writeFile(path.join(SITE_DOCS, "resources.md"), resourcesPage(lessons));
   await fs.writeFile(path.join(SITE_DOCS, "glossary.md"), await glossaryPage());
 }

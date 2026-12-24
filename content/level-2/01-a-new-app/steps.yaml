@@ -1,5 +1,6 @@
 steps:
   - id: create
+    terminal: true
     title: Create the project
     task: |
       In a terminal **at your practice folder** (not inside another app), create a new app called `todo-app`:
@@ -36,6 +37,7 @@ steps:
         checked: "2026-12-20"
 
   - id: web
+    terminal: true
     title: Add web support
     task: |
       Go into the new folder and add the three web packages, just like before:

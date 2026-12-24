@@ -1,5 +1,6 @@
 steps:
   - id: install
+    terminal: true
     title: Install Node.js
     task: |
       Download and install the **LTS** version of Node.js from the [Node.js download page](https://nodejs.org/en/download). Then **close VS Code completely and open it again**, and come back to this step.
@@ -31,6 +32,7 @@ steps:
         checked: "2026-12-20"
 
   - id: npm
+    terminal: true
     title: Make sure npm came too
     task: |
       npm is installed together with Node.js. Open the terminal and run:
@@ -58,6 +60,7 @@ steps:
         checked: "2026-12-20"
 
   - id: versions-file
+    terminal: true
     title: Write down your versions
     task: |
       Run these two commands in the terminal:
@@ -90,6 +93,7 @@ steps:
     links: []
 
   - id: hello-js
+    terminal: true
     title: Run your first JavaScript
     task: |
       Create a file called **`hello.js`** in your practice folder with this one line in it:

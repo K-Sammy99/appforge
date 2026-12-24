@@ -1,5 +1,6 @@
 steps:
   - id: install
+    terminal: true
     title: Install AsyncStorage
     task: |
       Stop your app (**Ctrl+C** in its terminal). Then, inside `weather-app`, install the package:
