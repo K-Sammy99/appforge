@@ -47,11 +47,15 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
   });
 
   const added = new Set<string>();
+  let playerUrl = "";
   let shownUrl = "";
   let qrFor = "";
   const unsubscribe = snack.addStateListener((state) => {
-    if (state.webPreviewURL && state.webPreviewURL !== frame.src) {
-      frame.src = state.webPreviewURL;
+    // Compare with the address we set, not frame.src: the browser rewrites src
+    // slightly, and setting it again would reload the player every time.
+    if (state.webPreviewURL && state.webPreviewURL !== playerUrl) {
+      playerUrl = state.webPreviewURL;
+      frame.src = playerUrl;
       webPreviewRef.current = frame.contentWindow;
     }
     // Packages that the app's packages need in turn: add them, as Snack's own site does.
