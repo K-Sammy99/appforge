@@ -46,6 +46,7 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
     codeChangesDelay: 500,
   });
 
+  const added = new Set<string>();
   let shownUrl = "";
   let qrFor = "";
   const unsubscribe = snack.addStateListener((state) => {
@@ -53,7 +54,13 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
       frame.src = state.webPreviewURL;
       webPreviewRef.current = frame.contentWindow;
     }
-    const missing = Object.keys(state.missingDependencies ?? {});
+    // Packages that the app's packages need in turn: add them, as Snack's own site does.
+    const wanted = Object.entries(state.missingDependencies ?? {}).filter(([n, m]) => m.wantedVersion && !added.has(n));
+    if (wanted.length) {
+      for (const [n] of wanted) added.add(n);
+      snack.updateDependencies(Object.fromEntries(wanted.map(([n, m]) => [n, { version: m.wantedVersion! }])));
+    }
+    const missing = Object.keys(state.missingDependencies ?? {}).filter((n) => !added.has(n));
     const errors = Object.entries(state.dependencies ?? {})
       .filter(([, d]) => (d as { error?: Error }).error)
       .map(([n]) => n);
