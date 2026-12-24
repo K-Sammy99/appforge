@@ -33,6 +33,8 @@ function relative(fromFile: string, target: string): string {
 export interface SnackApp {
   files: Record<string, { type: "CODE"; contents: string }>;
   dependencies: string[];
+  /** Versions from the app's package.json, for packages Snack doesn't pin itself. */
+  versions: Record<string, string>;
   /** EXPO_PUBLIC_ settings the code uses but .env.local doesn't set. */
   missingEnv: string[];
 }
@@ -75,18 +77,11 @@ export function snackApp(all: Files, dir: string): SnackApp {
   }
   const deps = [...imported];
   if (routerDir) for (const d of ROUTER_DEPS) if (!deps.includes(d)) deps.push(d);
-  return { files, dependencies: deps, missingEnv: [...used].filter((n) => !env[n]) };
-}
-
-export function snackUrl(app: SnackApp, name: string, embedded = true): string {
-  const q = new URLSearchParams({
-    files: JSON.stringify(app.files),
-    name,
-    platform: "web",
-    supportedPlatforms: "web,mydevice,ios,android",
-    preview: "true",
-    theme: "light",
-  });
-  if (app.dependencies.length) q.set("dependencies", app.dependencies.join(","));
-  return `https://snack.expo.dev/${embedded ? "embedded" : ""}?${q.toString()}`;
+  let versions: Record<string, string> = {};
+  try {
+    versions = JSON.parse(all[`${dir}/package.json`] ?? "{}").dependencies ?? {};
+  } catch {
+    // A broken package.json shouldn't stop the preview.
+  }
+  return { files, dependencies: deps, versions, missingEnv: [...used].filter((n) => !env[n]) };
 }

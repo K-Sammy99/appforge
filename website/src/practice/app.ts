@@ -13,7 +13,8 @@ import { tags as t } from "@lezer/highlight";
 import { runCheck, explainError, type RunResult } from "@appforge/checker/core";
 import { needsNode, sandboxFolder } from "@appforge/checker/folder";
 import type { Check } from "@appforge/lesson-schema";
-import { snackApp, snackUrl } from "./snack";
+import { snackApp } from "./snack";
+import type { Preview } from "./preview";
 
 type Files = Record<string, string>;
 interface StepData {
@@ -477,32 +478,31 @@ export function start() {
   // ----- preview -----
   const phone = $("pa-phone");
   const runApp = $<HTMLButtonElement>("pa-preview-run");
-  const openLink = $<HTMLAnchorElement>("pa-snack-open");
+  const phoneBox = $("pa-on-phone");
   const envNote = $("pa-preview-env");
-  function previewUrl(embedded: boolean) {
-    const app = snackApp(state.files, lesson.apps[0].dir);
-    return { url: snackUrl(app, `AppForge: ${lesson.title}`, embedded), app };
-  }
-  runApp?.addEventListener("click", () => {
+  let preview: Preview | undefined;
+  runApp?.addEventListener("click", async () => {
     if (!phone || !lesson.apps.length) return;
-    const { url, app } = previewUrl(true);
+    const app = snackApp(state.files, lesson.apps[0].dir);
     if (envNote)
       envNote.textContent = app.missingEnv.length
         ? ` Your app uses ${app.missingEnv.join(" and ")}, which ${app.missingEnv.length > 1 ? "aren't" : "isn't"} set yet: add ${app.missingEnv.length > 1 ? "them" : "it"} to .env.local in your files so the preview can connect.`
         : "";
-    phone.innerHTML = "";
-    const frame = document.createElement("iframe");
-    frame.src = url;
-    frame.title = "Your app, running in Expo Snack";
-    frame.loading = "lazy";
-    frame.allow = "geolocation; camera; microphone; clipboard-write";
-    frame.className = "pa-snack";
-    phone.append(frame);
-    runApp.textContent = "Run again with my changes";
-    if (openLink) openLink.href = previewUrl(false).url;
+    runApp.disabled = true;
+    try {
+      if (preview) preview.update(app);
+      else {
+        const { startPreview } = await import("./preview");
+        preview = startPreview(phone, phoneBox, app, `AppForge: ${lesson.title}`);
+      }
+      runApp.textContent = "Update my app";
+    } catch (e) {
+      phone.innerHTML = `<p class="pa-preview-empty">The preview couldn't start: ${esc(String((e as Error).message ?? e))}. Check your internet connection and try again.</p>`;
+    } finally {
+      runApp.disabled = false;
+    }
   });
-  if (openLink && lesson.apps.length) openLink.addEventListener("focus", () => (openLink.href = previewUrl(false).url));
-  if (openLink && lesson.apps.length) openLink.addEventListener("mouseenter", () => (openLink.href = previewUrl(false).url));
+  window.addEventListener("pagehide", () => preview?.stop());
 
   // ----- panels on small screens -----
   const tabs = [...document.querySelectorAll<HTMLButtonElement>(".pa-tabs [role=tab]")];
