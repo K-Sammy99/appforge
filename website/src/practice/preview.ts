@@ -107,9 +107,18 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
   async function show() {
     const ticket = ++showing;
     status.textContent = "Starting your app…";
-    // Let Snack settle which packages the app needs before saving.
-    await new Promise((r) => setTimeout(r, 1500));
-    if (ticket !== showing) return;
+    // Save only once Snack has fetched every package (each gets a "handle"),
+    // or the saved copy can't find them. Give up waiting after a minute.
+    const started = Date.now();
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 1000));
+      if (ticket !== showing) return;
+      const state = snack.getState();
+      const deps = Object.values(state.dependencies ?? {}) as { handle?: string; error?: Error }[];
+      const waiting = deps.some((d) => !d.handle && !d.error) || Object.entries(state.missingDependencies ?? {}).some(([n, m]) => m.wantedVersion && !state.dependencies[n]);
+      if (!waiting || Date.now() - started > 60_000) break;
+      status.textContent = "Getting your app's packages ready…";
+    }
     try {
       const saved = await snack.saveAsync({ ignoreUser: true });
       if (ticket !== showing) return;
