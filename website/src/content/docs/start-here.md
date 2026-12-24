@@ -23,19 +23,38 @@ Watch [Getting started with Visual Studio Code](https://www.youtube.com/watch?v=
 An *extension* adds features to VS Code. While AppForge is in early preview, you install it from a file:
 
 1. Download **[appforge.vsix](https://github.com/K-Sammy99/appforge/releases/latest/download/appforge.vsix)**. Your browser may ask whether to keep it: choose **Keep**.
+
+   :::caution[Don't double-click the file]
+   On Windows, double-clicking a `.vsix` file can open **Visual Studio's** installer instead of VS Code. It then fails with *"One or more extensions are for Visual Studio Code"*. Visual Studio is a different program. Close that window and install from inside VS Code, as below.
+   :::
+
 2. In VS Code, open the **Extensions** view: click the icon made of four squares on the left edge, or press `Ctrl+Shift+X` (`Cmd+Shift+X` on a Mac).
 3. Click the **⋯** (More actions) button at the top of the Extensions view, then **Install from VSIX...**
 4. Choose the `appforge.vsix` file you downloaded.
+
+**Prefer typing a command?** In VS Code, open the terminal (**View > Terminal**), go to the folder with the file (for example `cd Downloads`), and run:
+
+```
+code --install-extension appforge.vsix
+```
 
 Soon you'll also be able to search for "AppForge" in the Extensions view and click **Install**.
 
 ## 3. Start your first lesson
 
-1. Click the **AppForge** icon on the left edge of VS Code (a phone with `< >` on it).
+1. Click the **AppForge** icon on the left edge of VS Code (an anvil with `< >` above it).
 2. Click **Create my practice folder** and choose where to put it. Your **Documents** folder is a good place.
 3. VS Code reloads and opens your practice folder. The first lesson, **Meet VS Code**, appears in the AppForge panel.
 
 From here, AppForge guides you. Read each step, do it, and press **Check my work**.
+
+## Or learn in your browser
+
+Every lesson is also on this website, in full: the explanation, every step, hints, solutions, a quiz and links to videos. Do the steps in VS Code (or any code editor), then compare your work with the solution. Tick each step as you finish it, and this website remembers your progress on this computer.
+
+The one thing only the extension can do is **check your work for you** and point at what's missing. You can switch between the two at any time.
+
+[Go to the course](/course/)
 
 ## What Level 0 covers
 
@@ -49,6 +68,7 @@ By the end you'll have your own app running. No phone? No problem: every lesson 
 
 ## Something went wrong?
 
+- **"One or more extensions are for Visual Studio Code" or "Install Failed".** You opened the file with Visual Studio, not VS Code. Close it and follow step 2 from inside VS Code.
 - **I can't find "Install from VSIX".** Make sure you're in the Extensions view, then look for the **⋯** at the top of it, not at the top of the VS Code window.
 - **The AppForge icon isn't there.** Press `Ctrl+Shift+P` (`Cmd+Shift+P` on a Mac), type **AppForge: Start Learning**, and press Enter.
 - **A lesson says Node.js isn't found, but I installed it.** Quit VS Code completely and reopen it. Then click **Check my setup** at the bottom of the AppForge panel.

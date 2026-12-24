@@ -23,6 +23,11 @@ jobs:
           args: >-
             --no-progress --accept 200,206,429
             --exclude "^https://github.com/K-Sammy99/appforge/edit/"
+            --exclude "^https://api\.open-meteo\.com/v1/forecast"
+            --exclude "^https://geocoding-api\.open-meteo\.com/v1/search"
+            --exclude "^https://open-meteo/?$"
+            --exclude "^https://your-[a-z-]+\.(supabase\.co|expo\.app)"
+            --exclude "^https://habit-streaks\.expo\.app"
             "content/**/*.yaml" "content/**/*.md" "website/src/content/docs/**/*.md*"
           fail: false
       - name: Open an issue for broken links

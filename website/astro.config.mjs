@@ -19,7 +19,10 @@ export default defineConfig({
       description: "A free course that teaches you to build mobile apps from scratch, inside VS Code.",
       logo: { src: "./src/assets/logo.svg" },
       favicon: "/favicon.svg",
-      head: [{ tag: "link", attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" } }],
+      head: [
+        { tag: "link", attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" } },
+        { tag: "script", attrs: { src: "/progress.js", defer: true } },
+      ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/K-Sammy99/appforge" }],
       editLink: { baseUrl: "https://github.com/K-Sammy99/appforge/edit/main/website/" },
       customCss: ["./src/styles/theme.css"],

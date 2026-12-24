@@ -53,7 +53,7 @@ npm run build:website      # builds website/dist
 npm run dev --workspace website   # website at http://localhost:4321 (run build:content first)
 ```
 
-To try the extension: open the repo in VS Code, run `npm run build:extension`, then install `extension/appforge.vsix` (Extensions → ⋯ → Install from VSIX...).
+To try the extension: open the repo in VS Code, run `npm run package:extension`, then install `extension/appforge.vsix` from inside VS Code (Extensions → ⋯ → Install from VSIX..., or `code --install-extension extension/appforge.vsix`). Don't double-click the file on Windows: that can open Visual Studio's installer, which refuses VS Code extensions.
 
 ### How checks work
 

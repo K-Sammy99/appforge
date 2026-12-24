@@ -167,6 +167,8 @@ export function toBuilt(l: Lesson): BuiltLesson {
 
 // ---------- website pages ----------
 
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const yamlStr = (s: string) => JSON.stringify(s);
 const linkLine = (k: Link) => `- [${k.title}](${k.url}): ${k.source} · ${k.kind}`;
 
@@ -183,9 +185,13 @@ export function lessonPage(l: Lesson): string {
     ...l.outcomes.map((o) => `- ${o}`),
     ":::",
     "",
-    ":::tip[Do this lesson in VS Code]",
-    "This page is for reading. To do the steps and have your work checked, open the lesson in the AppForge extension. See [Start here](/start-here/).",
+    ":::tip[Two ways to do this lesson]",
+    "**Here in your browser:** read on, do each step in VS Code or any code editor, compare your work with the solution, and tick the step when it's done. This site remembers your progress on this computer.",
+    "",
+    "**In the AppForge extension for VS Code:** the same lesson, and it checks your work for you. See [Start here](/start-here/).",
     ":::",
+    "",
+    `<p class="af-progress" data-lesson="${l.id}" data-steps="${l.steps.length}"></p>`,
     "",
     l.body,
     "",
@@ -197,11 +203,22 @@ export function lessonPage(l: Lesson): string {
     parts.push("<details><summary>Hints</summary>", "", ...s.hints.map((h, j) => `${j + 1}. ${h}`), "", "</details>", "");
     parts.push("<details><summary>Show the solution</summary>", "", s.solution.trim(), "", "</details>", "");
     if (s.links.length) parts.push("**Still stuck?**", "", ...s.links.map(linkLine), "");
+    parts.push(
+      `<label class="af-done"><input type="checkbox" data-lesson="${l.id}" data-step="${s.id}" /> I've done this step</label>`,
+      ""
+    );
   });
   if (l.quiz.length) {
     parts.push("## Quick quiz", "");
     l.quiz.forEach((q, i) => {
-      parts.push(`**${i + 1}. ${q.question}**`, "", ...q.options.map((o) => `- ${o}`), "");
+      parts.push(`**${i + 1}. ${q.question}**`, "");
+      parts.push(
+        `<div class="af-quiz" data-answer="${q.answer}" data-explanation="${escapeHtml(q.explanation)}">`,
+        ...q.options.map((o, j) => `<button type="button" class="af-option" data-index="${j}">${escapeHtml(o)}</button>`),
+        `<p class="af-feedback" hidden></p>`,
+        "</div>",
+        ""
+      );
       parts.push("<details><summary>Answer</summary>", "", `**${q.options[q.answer]}**: ${q.explanation}`, "", "</details>", "");
     });
   }
@@ -238,14 +255,20 @@ export function courseIndexPage(lessons: Lesson[]): string {
     "  order: 0",
     "---",
     "",
-    "Each level ends with a real project. New lessons are added level by level.",
+    "Each level ends with a real project. Do the lessons in the AppForge extension for VS Code, which checks your work, or right here in your browser. Lessons you finish in the browser get a tick.",
     "",
   ];
   for (const [n, lv] of Object.entries(LEVELS)) {
     const inLevel = lessons.filter((l) => l.level === Number(n));
     parts.push(`## Level ${n}: ${lv.title}`, "", `**Project:** ${lv.project}`, "");
     if (inLevel.length)
-      parts.push(...inLevel.map((l) => `- [${l.title}](/course/level-${n}/${l.id}/): ${l.summary}`), "");
+      parts.push(
+        ...inLevel.map(
+          (l) =>
+            `- [${l.title}](/course/level-${n}/${l.id}/)<span class="af-lesson-done" data-lesson="${l.id}" data-steps="${l.steps.length}"></span>: ${l.summary}`
+        ),
+        ""
+      );
     else parts.push("*Coming soon.*", "");
   }
   return parts.join("\n");
