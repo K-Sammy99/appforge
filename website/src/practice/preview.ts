@@ -35,6 +35,21 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
   status.textContent = "Starting your app…";
   host.append(status);
 
+  // Add ?debug-preview to the page address to see the player's messages.
+  let debugLog: ((line: string) => void) | null = null;
+  let stopDebug = () => {};
+  if (new URLSearchParams(location.search).has("debug-preview")) {
+    const pre = document.createElement("pre");
+    pre.className = "pa-preview-debug";
+    host.parentElement?.append(pre);
+    debugLog = (line) => {
+      pre.textContent += line.slice(0, 300) + "\n";
+    };
+    const onMessage = (e: MessageEvent) => debugLog?.(`message from ${e.origin}: ${String(e.data)}`);
+    window.addEventListener("message", onMessage);
+    stopDebug = () => window.removeEventListener("message", onMessage);
+  }
+
   const webPreviewRef = { current: frame.contentWindow as Window | null };
   const snack = new Snack({
     sdkVersion: SDK,
@@ -50,11 +65,13 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
   let playerUrl = "";
   let shownUrl = "";
   let qrFor = "";
+  let clientsSeen = -1;
   const unsubscribe = snack.addStateListener((state) => {
     // Compare with the address we set, not frame.src: the browser rewrites src
     // slightly, and setting it again would reload the player every time.
     if (state.webPreviewURL && state.webPreviewURL !== playerUrl) {
       playerUrl = state.webPreviewURL;
+      debugLog?.(`player: ${playerUrl}`);
       frame.src = playerUrl;
       webPreviewRef.current = frame.contentWindow;
     }
@@ -84,6 +101,7 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
     }
   });
   const logs = snack.addLogListener((log) => {
+    debugLog?.(`log ${log.type}: ${String(log.message)}`);
     if (log.type === "error") status.textContent = `Your app has an error: ${String(log.message).split("\n")[0].slice(0, 200)}`;
   });
 
@@ -106,6 +124,7 @@ export function startPreview(host: HTMLElement, phoneBox: HTMLElement | null, ap
     stop() {
       unsubscribe();
       logs();
+      stopDebug();
       snack.setOnline(false);
     },
   };
