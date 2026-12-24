@@ -56,6 +56,12 @@ export function snackApp(all: Files, dir: string): SnackApp {
     code = code.replace(/(from\s+|import\s*\(\s*|require\s*\(\s*)(['"])@\/([^'"]+)\2/g, (_m, kw: string, q: string, target: string) => {
       return `${kw}${q}${relative(rel, `src/${target}`)}${q}`;
     });
+    // Snack can't load this package's "/auto" entry, so call its setup
+    // function the way "/auto" does (the browser already has URL built in).
+    code = code.replace(
+      /^\s*import\s+['"]react-native-url-polyfill\/auto(?:\.js)?['"];?[ \t]*$/m,
+      "import { setupURLPolyfill } from 'react-native-url-polyfill'; // changed by AppForge for the preview\nif (typeof document === 'undefined') setupURLPolyfill();"
+    );
     files[rel] = { type: "CODE", contents: code };
   }
   const routerDir = Object.keys(files).some((f) => f.startsWith("src/app/")) ? "./src/app" : Object.keys(files).some((f) => f.startsWith("app/")) ? "./app" : null;
