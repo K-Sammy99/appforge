@@ -56,3 +56,13 @@ test("checks accept correct code that a formatter wrapped onto several lines", a
     assert.equal(r.passed, true, `${l}/${s} rejects wrapped code: ${r.message}`);
   }
 });
+
+test("every lesson page's Edit link opens a file that is in the repository", async () => {
+  const { existsSync } = await import("node:fs");
+  const { lessons } = await loadLessons();
+  for (const l of lessons) {
+    const m = lessonPage(l).match(/^editUrl: "https:\/\/github\.com\/K-Sammy99\/appforge\/edit\/main\/(.+)"$/m);
+    assert.ok(m, `${l.id} has no editUrl`);
+    assert.ok(existsSync(new URL(`../../${m[1]}`, import.meta.url)), `${l.id}: ${m[1]} does not exist`);
+  }
+});

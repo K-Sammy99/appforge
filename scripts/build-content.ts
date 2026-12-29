@@ -173,11 +173,15 @@ const escapeHtml = (s: string) =>
 const yamlStr = (s: string) => JSON.stringify(s);
 const linkLine = (k: Link) => `- [${k.title}](${k.url}): ${k.source} · ${k.kind}`;
 
+const EDIT_BASE = "https://github.com/K-Sammy99/appforge/edit/main";
+
 export function lessonPage(l: Lesson): string {
   const parts: string[] = [
     "---",
     `title: ${yamlStr(l.title)}`,
     `description: ${yamlStr(l.summary)}`,
+    // The page is generated, so "Edit page" opens the lesson's source in content/.
+    `editUrl: ${yamlStr(`${EDIT_BASE}/content/level-${l.level}/${String(l.order).padStart(2, "0")}-${l.id}/lesson.md`)}`,
     `sidebar:`,
     `  order: ${l.order}`,
     "---",
@@ -233,6 +237,7 @@ export function resourcesPage(lessons: Lesson[]): string {
   const parts = [
     "---",
     "title: Resources",
+    "editUrl: false",
     "description: Every free video, doc and article linked from the course, in one place.",
     "---",
     "",
@@ -253,6 +258,7 @@ export function courseIndexPage(lessons: Lesson[]): string {
   const parts = [
     "---",
     "title: The course",
+    "editUrl: false",
     "description: Six levels, from never having coded to publishing your own mobile app.",
     "sidebar:",
     "  order: 0",
@@ -284,6 +290,7 @@ export async function glossaryPage(): Promise<string> {
   return [
     "---",
     "title: Glossary",
+    `editUrl: ${yamlStr(`${EDIT_BASE}/content/glossary.yaml`)}`,
     "description: Plain-language meanings of the words used in the AppForge course.",
     "---",
     "",
