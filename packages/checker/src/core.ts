@@ -72,8 +72,9 @@ export async function runCheck(check: Check, folder: PracticeFolder): Promise<Ch
 
     case "fileContains":
     case "fileNotContains": {
-      const text = await readOrFail(check.path, folder);
-      if (typeof text !== "string") return text; // a missing file explains itself best
+      const raw = await readOrFail(check.path, folder);
+      if (typeof raw !== "string") return raw; // a missing file explains itself best
+      const text = looksAtComments(check.text) ? raw : withoutComments(check.path, raw);
       const cs = check.caseSensitive ?? false;
       const found = cs ? text.includes(check.text) : text.toLowerCase().includes(check.text.toLowerCase());
       if (check.type === "fileContains") {
@@ -87,8 +88,9 @@ export async function runCheck(check: Check, folder: PracticeFolder): Promise<Ch
     }
 
     case "fileMatches": {
-      const text = await readOrFail(check.path, folder);
-      if (typeof text !== "string") return text; // a missing file explains itself best
+      const raw = await readOrFail(check.path, folder);
+      if (typeof raw !== "string") return raw; // a missing file explains itself best
+      const text = looksAtComments(check.pattern) ? raw : withoutComments(check.path, raw);
       const re = new RegExp(check.pattern, check.flags ?? "");
       return re.test(text)
         ? pass(`${check.path} looks right.`, check.path)
@@ -163,6 +165,28 @@ export async function runCheck(check: Check, folder: PracticeFolder): Promise<Ch
           );
     }
   }
+}
+
+/**
+ * Code a learner turned into a comment doesn't run, so checks of code files read
+ * the code without its comments: whole lines that start with // (or -- in SQL),
+ * and comment blocks that start a line or sit in JSX braces ({/* ... *\/}). A comment at the
+ * end of a line of code is kept, since // also appears inside text such as URLs.
+ */
+export function withoutComments(path: string, text: string): string {
+  const blank = (m: string) => m.replace(/[^\n]/g, " "); // keep line numbers and positions
+  if (/\.sql$/i.test(path)) return text.replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, blank).replace(/^[ \t]*--.*$/gm, blank);
+  if (!/\.(tsx?|jsx?|mjs|cjs|mts|cts)$/.test(path)) return text;
+  return text
+    .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, blank)
+    .replace(/^[ \t]*\/\*[\s\S]*?\*\//gm, blank)
+    .replace(/^[ \t]*\/\/.*$/gm, blank);
+}
+
+/** A check that asks for a comment itself (like "// I fixed it") reads the file as written. */
+function looksAtComments(needle: string): boolean {
+  const n = needle.replace(/:(\\?\/){2}/g, ":"); // the // in https:// is not a comment
+  return /\/\/|\/\*|\\\/\\\/|\\\/\\\*|^\s*--/.test(n);
 }
 
 async function readOrFail(path: string, folder: PracticeFolder): Promise<string | CheckResult> {

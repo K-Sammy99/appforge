@@ -127,10 +127,9 @@ steps:
           path: habit-app/src/lib/supabase.ts
           pattern: "export const supabase = createClient\\("
           message: "Create habit-app/src/lib/supabase.ts with export const supabase = createClient(...)."
-        - type: fileContains
+        - type: fileMatches
           path: habit-app/src/lib/supabase.ts
-          text: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-          caseSensitive: true
+          pattern: "process\\.env\\s*\\.\\s*EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY\\b"
           message: "Read the key from process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, not by pasting it into the code."
         - type: fileMatches
           path: habit-app/src/lib/supabase.ts

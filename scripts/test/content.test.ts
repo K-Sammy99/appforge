@@ -38,3 +38,21 @@ test("lessons render to HTML and website pages", async () => {
   assert.equal(built.html.steps.length, lessons[0].steps.length);
   assert.match(lessonPage(lessons[0]), /^---\ntitle:/);
 });
+
+test("checks accept correct code that a formatter wrapped onto several lines", async () => {
+  const { lessons } = await loadLessons();
+  const step = (lessonId: string, stepId: string) => lessons.find((l) => l.id === lessonId)!.steps.find((s) => s.id === stepId)!.check;
+  const find = (c: any, re: RegExp): any => (c.type === "all" ? c.checks.map((x: any) => find(x, re)).find(Boolean) : re.test(c.pattern ?? "") ? c : undefined);
+  const cases: [string, string, RegExp, string, string][] = [
+    ["functions", "calculate-tip", /calculateTip/, "level-1/tip.ts", "function calculateTip(\n  bill: number,\n  percent: number,\n): number {"],
+    ["delete-account", "delete-button", /rpc/, "a.tsx", "await supabase.rpc(\n  'delete_my_account',\n);\nawait supabase.auth.signOut()"],
+    ["state", "use-state", /setTasks/, "App.tsx", "const [tasks, setTasks] = useState<\n  Task[]\n>(startingTasks);"],
+    ["accounts", "client", /process/, "s.ts", "const key = process.env\n  .EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;"],
+  ];
+  for (const [l, s, re, p, code] of cases) {
+    const c = find(step(l, s), re);
+    assert.ok(c, `${l}/${s}: pattern not found`);
+    const r = await runCheck({ ...c, path: p }, memoryFolder({ [p]: code }));
+    assert.equal(r.passed, true, `${l}/${s} rejects wrapped code: ${r.message}`);
+  }
+});

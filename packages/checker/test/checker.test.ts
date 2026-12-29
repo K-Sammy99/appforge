@@ -94,3 +94,23 @@ test("toolVersion: missing, too old, and fine", async () => {
   assert.equal((await runCheck({ type: "toolVersion", tool: "node", min: "22.13.0" }, ok)).passed, true);
   assert.equal((await runCheck({ type: "toolVersion", tool: "git" }, ok)).passed, true);
 });
+
+test("code in a comment doesn't count, since it doesn't run", async () => {
+  const f = memoryFolder({
+    "App.tsx": "// const [tasks, setTasks] = useState(start);\n/*\n<Text>Hello</Text>\n*/\n<View>{/* <Button /> */}</View>\nconst url = \"https://example.com\"; // a note\n",
+    "db.sql": "-- create table public.habits\n/* alter table public.habits */\n",
+  });
+  const no = async (c: Parameters<typeof runCheck>[0]) => assert.equal((await runCheck(c, f)).passed, false, JSON.stringify(c));
+  const yes = async (c: Parameters<typeof runCheck>[0]) => assert.equal((await runCheck(c, f)).passed, true, JSON.stringify(c));
+  await no({ type: "fileMatches", path: "App.tsx", pattern: "useState\\(" });
+  await no({ type: "fileContains", path: "App.tsx", text: "<Text>Hello" });
+  await no({ type: "fileContains", path: "App.tsx", text: "<Button" });
+  await no({ type: "fileMatches", path: "db.sql", pattern: "create table public\\.habits" });
+  await no({ type: "fileContains", path: "db.sql", text: "alter table" });
+  // Commented-out old code no longer counts as still being there.
+  await yes({ type: "fileNotContains", path: "App.tsx", text: "useState" });
+  // A URL is not a comment, and a note after code keeps the code.
+  await yes({ type: "fileMatches", path: "App.tsx", pattern: "url = \"https://example\\.com\"" });
+  // A step that asks for a comment reads comments.
+  await yes({ type: "fileContains", path: "App.tsx", text: "// const [tasks" });
+});

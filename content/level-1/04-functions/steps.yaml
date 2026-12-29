@@ -70,7 +70,7 @@ steps:
       checks:
         - type: fileMatches
           path: level-1/functions.ts
-          pattern: "function\\s+calculateTip\\s*\\(\\s*bill\\s*:\\s*number\\s*,\\s*percent\\s*:\\s*number\\s*\\)"
+          pattern: "function\\s+calculateTip\\s*\\(\\s*bill\\s*:\\s*number\\s*,\\s*percent\\s*:\\s*number\\s*,?\\s*\\)"
           message: "Write function calculateTip(bill: number, percent: number): number { ... } with both parameters typed as numbers."
         - type: runOutput
           path: level-1/functions.ts

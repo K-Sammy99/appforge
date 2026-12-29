@@ -45,3 +45,34 @@ test("each app lesson has an app to preview", async () => {
   assert.deepEqual(appsIn(states.get("make-it-yours")!.before), [{ dir: "my-first-app", router: false }]);
   assert.deepEqual(appsIn(states.get("weather-project")!.before), [{ dir: "weather-app", router: true }]);
 });
+
+// A learner who pastes the answer as a comment hasn't written working code. For
+// every step that checks code (or SQL), the lesson's new lines turned into
+// comments must not pass.
+test("no code step passes with the lesson's new code commented out", async () => {
+  const { lessons } = await loadLessons();
+  const states = await practiceStates(lessons);
+  const isCode = (p: string) => /\.(tsx?|jsx?|sql)$/.test(p);
+  const commentOut = (before: Record<string, string>, after: Record<string, string>) => {
+    const out = { ...after };
+    for (const [p, t] of Object.entries(after)) {
+      if (!isCode(p)) continue;
+      const old = new Set((before[p] ?? "").split("\n").map((l) => l.trim()));
+      const mark = p.endsWith(".sql") ? "-- " : "// ";
+      out[p] = t.split("\n").map((l) => (l.trim() && !old.has(l.trim()) ? mark + l : l)).join("\n");
+    }
+    return out;
+  };
+  const paths = (c: any): string[] => (c.type === "all" ? c.checks.flatMap(paths) : c.path ? [c.path] : []);
+  let checked = 0;
+  for (const lesson of lessons) {
+    const { before, after } = states.get(lesson.id)!;
+    for (const step of lesson.steps) {
+      if (stepMode(step, after) !== "browser" || !paths(step.check).some(isCode)) continue;
+      checked++;
+      const r = await runCheck(step.check, sandboxFolder(commentOut(before, after), [], runInSandbox));
+      assert.equal(r.passed, false, `${lesson.id}/${step.id} passes with its answer commented out`);
+    }
+  }
+  assert.ok(checked >= 60, `expected most steps to check code, got ${checked}`);
+});

@@ -136,11 +136,11 @@ steps:
       checks:
         - type: fileMatches
           path: habit-app/src/components/habit-list.tsx
-          pattern: "rpc\\(\\s*['\"]delete_my_account['\"]\\s*\\)"
+          pattern: "rpc\\(\\s*['\"]delete_my_account['\"]\\s*,?\\s*\\)"
           message: "Call the database function with supabase.rpc('delete_my_account')."
         - type: fileMatches
           path: habit-app/src/components/habit-list.tsx
-          pattern: "rpc\\(\\s*['\"]delete_my_account['\"]\\s*\\)[\\s\\S]*?auth\\.signOut\\(\\)"
+          pattern: "rpc\\(\\s*['\"]delete_my_account['\"]\\s*,?\\s*\\)[\\s\\S]*?auth\\.signOut\\(\\)"
           message: "After deleting the account, sign out with await supabase.auth.signOut()."
         - type: fileMatches
           path: habit-app/src/components/habit-list.tsx

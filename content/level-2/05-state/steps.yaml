@@ -30,7 +30,7 @@ steps:
           message: "Import useState at the top: import { useState } from 'react';"
         - type: fileMatches
           path: todo-app/App.tsx
-          pattern: "\\[\\s*tasks\\s*,\\s*setTasks\\s*\\]\\s*=\\s*useState<Task\\[\\]>\\("
+          pattern: "\\[\\s*tasks\\s*,\\s*setTasks\\s*\\]\\s*=\\s*useState\\s*<\\s*Task\\s*\\[\\s*\\]\\s*>\\s*\\("
           message: "Inside App, add: const [tasks, setTasks] = useState<Task[]>(startingTasks);"
         - type: fileMatches
           path: todo-app/App.tsx
